@@ -1,0 +1,3209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام حسابات دير القديس الأنبا توماس السائح</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #f3f6fb;
+      --bg-surface: rgba(255, 255, 255, 0.92);
+      --bg-surface-alt: #f8fafc;
+      --bg-sidebar: rgba(255, 255, 255, 0.95);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.25);
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --deposit: #16a34a;
+      --withdraw: #dc2626;
+      --positive: #2563eb;
+      --glass-blur: blur(0px);
+      --shadow-card: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+    }
+
+    /* ثيم قطرة مياه فاتح */
+    [data-theme="waterdrop-light"] {
+      --bg-app: radial-gradient(circle at 12% 10%, #e0f2fe 0%, #f0f9ff 42%, #eef2ff 100%);
+      --bg-surface: rgba(255, 255, 255, 0.68);
+      --bg-surface-alt: rgba(255, 255, 255, 0.48);
+      --bg-sidebar: rgba(255, 255, 255, 0.74);
+      --text-main: #0c4a6e;
+      --text-muted: #475569;
+      --border-subtle: rgba(56, 189, 248, 0.35);
+      --accent: #0284c7;
+      --accent-soft: rgba(14, 165, 233, 0.16);
+      --glass-blur: blur(16px);
+      --shadow-card: 0 10px 30px -8px rgba(2, 132, 199, 0.16), inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    /* ثيم قطرة مياه غامق */
+    [data-theme="waterdrop-dark"] {
+      --bg-app: radial-gradient(circle at 15% 12%, #082f49 0%, #071324 55%, #050b16 100%);
+      --bg-surface: rgba(12, 34, 58, 0.62);
+      --bg-surface-alt: rgba(15, 42, 70, 0.48);
+      --bg-sidebar: rgba(8, 25, 45, 0.78);
+      --text-main: #e0f2fe;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(56, 189, 248, 0.24);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --glass-blur: blur(18px);
+      --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(125, 211, 252, 0.14);
+    }
+
+    /* الوضع الفاتح */
+    [data-theme="light"] {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f1f5f9;
+      --bg-sidebar: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --glass-blur: blur(0px);
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    /* الوضع الغامق */
+    [data-theme="dark"] {
+      --bg-app: #0b0f17;
+      --bg-surface: #131a26;
+      --bg-surface-alt: #1a2436;
+      --bg-sidebar: #101622;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: #243044;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --glass-blur: blur(0px);
+      --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-app);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+      border-radius: 1.15rem;
+    }
+
+    .surface-alt {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+    }
+
+    .sidebar-panel {
+      background: var(--bg-sidebar);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .topbar-panel {
+      background: var(--bg-sidebar);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .btn-game {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.16);
+    }
+    .btn-game:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+    .btn-game:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .c-deposit { color: #16a34a; }
+    .c-withdraw { color: #dc2626; }
+    .c-positive { color: #2563eb; }
+
+    /* الطباعة: افتراضي A4، ومستندات الصرف/التوريد/إذن الصرف A5 */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-sheet {
+        display: block !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border: 1.5px solid #1e293b !important;
+        margin: 0 auto !important;
+      }
+      .print-a5 {
+        width: 148mm !important;
+        min-height: 205mm !important;
+        padding: 8mm !important;
+        page-break-after: always;
+      }
+      .print-a4 {
+        width: 210mm !important;
+        min-height: 290mm !important;
+        padding: 10mm !important;
+      }
+    }
+
+    /* تخصيص شريط التمرير */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+  </style>
+</head>
+<body data-theme="waterdrop-light">
+  <div id="app"></div>
+
+  <script>
+    // =========================================================================
+    // 1. البيانات الافتراضية الكاملة للنظام (قابلة للتعديل والحذف والنسخ الاحتياطي)
+    // =========================================================================
+    const INITIAL_STATE = {
+      theme: 'waterdrop-light',
+      activeFiscalYear: '2026',
+      currentUser: null,
+      activeNav: 'dashboard',
+      txTab: 'treasury',
+      selectedForeignCurrency: 'EUR',
+      selectedBankAccountId: 'bank-egp-1',
+      reportType: 'dept_all_years',
+      reportDeptId: 'dept-maint',
+      reportFatherId: 'F-101',
+      reportYear: '2026',
+
+      // إعدادات بداية المسلسلات الثلاثة (يعدلها الوكيل المالي)
+      settings: {
+        monasteryName: 'دير القديس الأنبا توماس السائح',
+        bishopDisplayName: 'نيافة الأنبا توماس — أسقف ورئيس الدير',
+        financierName: 'الوكيل المالي',
+        accountantName: 'مسئول الحسابات',
+        serialStarts: {
+          order: 1001,
+          payment: 2001,
+          deposit: 3001
+        },
+        // سجل جاهز لربط Firebase عند الرفع
+      firebaseConfigSnippet: JSON.stringify({
+        apiKey: "AIzaSyCBs_aCR68DuQ3Sw0fKcvZdek8VPq6QDfo",
+        authDomain: "anba-thomas.firebaseapp.com",
+        projectId: "anba-thomas",
+        storageBucket: "anba-thomas.firebasestorage.app",
+        messagingSenderId: "290476659963",
+        appId: "1:290476659963:web:8bbaea2bd47cf6eb7f4c5e",
+        measurementId: "G-E6Z5XNQ5F7"
+      }, null, 2)
+    },
+
+    // السنوات المالية (من شهر 12 إلى شهر 11، وتسمى باسم السنة المنتهية)
+      fiscalYears: [
+        { id: '2025', label: 'السنة المالية 2025 (12/2024 - 11/2025)', startMonth: '12/2024', endMonth: '11/2025', status: 'closed' },
+        { id: '2026', label: 'السنة المالية 2026 (12/2025 - 11/2026)', startMonth: '12/2025', endMonth: '11/2026', status: 'open' },
+        { id: '2027', label: 'السنة المالية 2027 (12/2026 - 11/2027)', startMonth: '12/2026', endMonth: '11/2027', status: 'open' }
+      ],
+
+      // المستخدمون والأدوار (3 إداريين + 50 أب/مستخدم اطلاع)
+      users: [
+        { id: 'u-bishop', code: 'BISHOP-01', pin: '1001', name: 'أسقف ورئيس الدير', role: 'bishop', roleLabel: 'أسقف ورئيس الدير', active: true, canEditDelete: false },
+        { id: 'u-fin', code: 'FIN-01', pin: '2002', name: 'الوكيل المالي', role: 'financier', roleLabel: 'الوكيل المالي', active: true, canEditDelete: true },
+        { id: 'u-acc', code: 'ACC-01', pin: '3003', name: 'مسئول الحسابات', role: 'accountant', roleLabel: 'مسئول الحسابات', active: true, canEditDelete: true },
+        ...Array.from({ length: 50 }, (_, idx) => {
+          const num = idx + 1;
+          const code = `F-${100 + num}`;
+          const pin = `${4100 + num}`;
+          const knownNames = {
+            1: 'أبونا مرقس الأنبا توما',
+            2: 'أبونا موسى الأنبا توما',
+            3: 'أبونا يوحنا الأنبا توما',
+            4: 'أبونا بولس الأنبا توما',
+            5: 'أبونا لوقا الأنبا توما',
+            6: 'أبونا أنطونيوس الأنبا توما'
+          };
+          return {
+            id: `u-f-${num}`,
+            code,
+            pin,
+            name: knownNames[num] || `أبونا ${num.toString().padStart(2, '0')} الأنبا توما`,
+            role: 'father',
+            roleLabel: 'أب / مستخدم اطلاع',
+            active: true,
+            canEditDelete: false
+          };
+        })
+      ],
+
+      // خزينة الدير والعملات المستقلة
+      treasuries: [
+        { id: 'tr-egp', name: 'خزينة الدير الرئيسية', currency: 'EGP', currencyLabel: 'جنيه مصري', symbol: 'ج.م', openingBalance: 450000, balance: 512400, isForeign: false },
+        { id: 'tr-eur', name: 'خزينة اليورو', currency: 'EUR', currencyLabel: 'يورو أوروبي', symbol: '€', openingBalance: 3200, balance: 4450, isForeign: true },
+        { id: 'tr-usd', name: 'خزينة الدولار', currency: 'USD', currencyLabel: 'دولار أمريكي', symbol: '$', openingBalance: 2500, balance: 2950, isForeign: true }
+      ],
+
+      // الحسابات البنكية (شركات وأفراد) + الأوعية الادخارية
+      bankAccounts: [
+        { id: 'bank-egp-1', name: 'حساب الدير الجاري - البنك الأهلي', category: 'company', categoryLabel: 'شركات', currency: 'EGP', symbol: 'ج.م', openingBalance: 850000, balance: 925000 },
+        { id: 'bank-eur-1', name: 'حساب اليورو - بنك مصر', category: 'company', categoryLabel: 'شركات', currency: 'EUR', symbol: '€', openingBalance: 6000, balance: 6500 },
+        { id: 'bank-usd-1', name: 'حساب الدولار - البنك التجاري', category: 'company', categoryLabel: 'شركات', currency: 'USD', symbol: '$', openingBalance: 4000, balance: 4200 },
+        { id: 'bank-ind-1', name: 'حساب أفراد - بطاقة مصروفات الدير', category: 'individual', categoryLabel: 'أفراد', currency: 'EGP', symbol: 'ج.م', openingBalance: 95000, balance: 81500 },
+        { id: 'bank-ind-2', name: 'حساب أفراد - عملات أجنبية', category: 'individual', categoryLabel: 'أفراد', currency: 'EUR', symbol: '€', openingBalance: 1200, balance: 1200 }
+      ],
+
+      savingsVessels: [
+        { id: 'sav-1', name: 'شهادة ادخار الدير البلاتينية', type: 'شهادة استثمار', currency: 'EGP', symbol: 'ج.م', balance: 1500000, rate: '21%', maturityDate: '11/2027' },
+        { id: 'sav-2', name: 'وديعة الدير لأجل', type: 'وديعة', currency: 'EUR', symbol: '€', balance: 10000, rate: '3.5%', maturityDate: '06/2027' },
+        { id: 'sav-3', name: 'شهادة دولارية 3 سنوات', type: 'شهادة استثمار', currency: 'USD', symbol: '$', balance: 8000, rate: '4.5%', maturityDate: '09/2028' }
+      ],
+
+      // الأقسام وتصنيفاتها (إيرادات، إنتاج رابح، إنتاج غير رابح، خدمية، عمومية ودورية)
+      departments: [
+        { id: 'dept-boxes', name: 'صناديق التبرعات', type: 'revenue', typeLabel: 'قسم إيرادات', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-books-nuzoor', name: 'دفاتر التبرعات – مكتب النذور', type: 'revenue', typeLabel: 'قسم إيرادات', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-books-churches', name: 'دفاتر التبرعات – الكنائس والمقرات', type: 'revenue', typeLabel: 'قسم إيرادات', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-agri', name: 'المزارع والآبار', type: 'profitable_production', typeLabel: 'إنتاج رابح', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-pickles', name: 'معمل التخليل', type: 'profitable_production', typeLabel: 'إنتاج رابح', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-apiary', name: 'المنحل', type: 'profitable_production', typeLabel: 'إنتاج رابح', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-library', name: 'المكتبة والكانتين', type: 'profitable_production', typeLabel: 'إنتاج رابح', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-tailor', name: 'مشغل ملابس الآباء', type: 'non_profitable_production', typeLabel: 'إنتاج غير رابح', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-table', name: 'المائدة', type: 'service', typeLabel: 'قسم خدمات', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-clinic', name: 'العيادات الطبية', type: 'service', typeLabel: 'قسم خدمات', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-maint', name: 'الصيانة والمكاتب الإدارية', type: 'service', typeLabel: 'قسم خدمات', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } },
+        { id: 'dept-general', name: 'المصروفات العمومية والدورية والكهرباء', type: 'general_periodic', typeLabel: 'مصروفات عمومية ودورية', closingStatus: { '2025': 'مقفل', '2026': 'مفتوح' } }
+      ],
+
+      // أذون الصرف (يصدرها رئيس الدير / الوكيل ويصرفها الصراف)
+      orders: [
+        {
+          id: 'ord-1',
+          serial: 'إذن-1001',
+          fiscalYear: '2026',
+          date: '2026-12-03',
+          deptId: 'dept-maint',
+          fatherCode: 'F-101',
+          fatherName: 'أبونا مرقس الأنبا توما',
+          treasuryId: 'tr-egp',
+          currency: 'EGP',
+          amount: 1000,
+          purpose: 'شراء مستلزمات صيانة مضخات المياه والسباكة',
+          issuedBy: 'أسقف ورئيس الدير',
+          status: 'disbursed',
+          receiptSerial: 'صرف-2001'
+        },
+        {
+          id: 'ord-2',
+          serial: 'إذن-1002',
+          fiscalYear: '2026',
+          date: '2026-12-10',
+          deptId: 'dept-maint',
+          fatherCode: 'F-102',
+          fatherName: 'أبونا موسى الأنبا توما',
+          treasuryId: 'tr-egp',
+          currency: 'EGP',
+          amount: 600,
+          purpose: 'إصلاحات كهرباء ورش الصيانة',
+          issuedBy: 'أسقف ورئيس الدير',
+          status: 'disbursed',
+          receiptSerial: 'صرف-2002'
+        },
+        {
+          id: 'ord-3',
+          serial: 'إذن-1003',
+          fiscalYear: '2026',
+          date: '2026-12-14',
+          deptId: 'dept-clinic',
+          fatherCode: 'F-103',
+          fatherName: 'أبونا يوحنا الأنبا توما',
+          treasuryId: 'tr-egp',
+          currency: 'EGP',
+          amount: 4500,
+          purpose: 'أدوية ومستلزمات طبية للعيادة',
+          issuedBy: 'أسقف ورئيس الدير',
+          status: 'pending',
+          receiptSerial: null
+        }
+      ],
+
+      // المعاملات المحاسبية (توريد، صرف، مصروف دوري، تحويل بنكي للخزينة، تسوية)
+      transactions: [
+        {
+          id: 'tx-1',
+          serial: 'توريد-3001',
+          kind: 'deposit', // deposit | withdraw | periodic | bank_transfer | settlement
+          source: 'treasury', // treasury | bank
+          accountId: 'tr-egp',
+          currency: 'EGP',
+          amount: 65000,
+          fiscalYear: '2026',
+          date: '2026-12-02',
+          deptId: 'dept-boxes',
+          fatherCode: 'F-101',
+          fatherName: 'أبونا مرقس الأنبا توما',
+          recipient: 'خزينة الدير',
+          notes: 'توريد حصيلة صناديق التبرعات الرئيسية',
+          orderSerial: '-'
+        },
+        {
+          id: 'tx-2',
+          serial: 'صرف-2001',
+          kind: 'withdraw',
+          source: 'treasury',
+          accountId: 'tr-egp',
+          currency: 'EGP',
+          amount: 1000,
+          fiscalYear: '2026',
+          date: '2026-12-03',
+          deptId: 'dept-maint',
+          fatherCode: 'F-101',
+          fatherName: 'أبونا مرقس الأنبا توما',
+          recipient: 'أبونا مرقس الأنبا توما',
+          notes: 'صرف إذن الصرف رقم إذن-1001 لصيانة القسم',
+          orderSerial: 'إذن-1001'
+        },
+        {
+          id: 'tx-3',
+          serial: 'صرف-2002',
+          kind: 'withdraw',
+          source: 'treasury',
+          accountId: 'tr-egp',
+          currency: 'EGP',
+          amount: 600,
+          fiscalYear: '2026',
+          date: '2026-12-10',
+          deptId: 'dept-maint',
+          fatherCode: 'F-102',
+          fatherName: 'أبونا موسى الأنبا توما',
+          recipient: 'أبونا موسى الأنبا توما',
+          notes: 'صرف إذن الصرف رقم إذن-1002 لصيانة القسم',
+          orderSerial: 'إذن-1002'
+        },
+        {
+          id: 'tx-4',
+          serial: 'دوري-2003',
+          kind: 'periodic',
+          source: 'treasury',
+          accountId: 'tr-egp',
+          currency: 'EGP',
+          amount: 12000,
+          fiscalYear: '2026',
+          date: '2026-12-05',
+          deptId: 'dept-general',
+          fatherCode: 'F-104',
+          fatherName: 'أبونا بولس الأنبا توما',
+          recipient: 'مصروفات دورية بدون إذن صرف',
+          notes: 'مصروف دوري شهري للكهرباء والخدمات العامة',
+          orderSerial: 'بدون إذن (دوري)'
+        },
+        {
+          id: 'tx-5',
+          serial: 'توريد-3002',
+          kind: 'deposit',
+          source: 'treasury',
+          accountId: 'tr-eur',
+          currency: 'EUR',
+          amount: 1250,
+          fiscalYear: '2026',
+          date: '2026-12-07',
+          deptId: 'dept-boxes',
+          fatherCode: 'F-101',
+          fatherName: 'أبونا مرقس الأنبا توما',
+          recipient: 'خزينة اليورو',
+          notes: 'تبرعات خارجية باليورو',
+          orderSerial: '-'
+        },
+        {
+          id: 'tx-6',
+          serial: 'توريد-3003',
+          kind: 'deposit',
+          source: 'treasury',
+          accountId: 'tr-usd',
+          currency: 'USD',
+          amount: 450,
+          fiscalYear: '2026',
+          date: '2026-12-09',
+          deptId: 'dept-books-nuzoor',
+          fatherCode: 'F-102',
+          fatherName: 'أبونا موسى الأنبا توما',
+          recipient: 'خزينة الدولار',
+          notes: 'تبرعات بالدولار من زوار الدير',
+          orderSerial: '-'
+        },
+        {
+          id: 'tx-7',
+          serial: 'بنك-4001',
+          kind: 'deposit',
+          source: 'bank',
+          accountId: 'bank-egp-1',
+          currency: 'EGP',
+          amount: 75000,
+          fiscalYear: '2026',
+          date: '2026-12-08',
+          deptId: 'dept-agri',
+          fatherCode: 'F-105',
+          fatherName: 'أبونا لوقا الأنبا توما',
+          recipient: 'حساب الدير الجاري - البنك الأهلي',
+          notes: 'إيرادات مبيعات محصولات زراعية وإيراد شهادات',
+          orderSerial: '-'
+        },
+        {
+          id: 'tx-8',
+          serial: 'بنك-4002',
+          kind: 'withdraw',
+          source: 'bank',
+          accountId: 'bank-ind-1',
+          currency: 'EGP',
+          amount: 13500,
+          fiscalYear: '2026',
+          date: '2026-12-11',
+          deptId: 'dept-library',
+          fatherCode: 'F-106',
+          fatherName: 'أبونا أنطونيوس الأنبا توما',
+          recipient: 'بطاقة ائتمان / مصروف مباشر',
+          notes: 'شراء كتب ومستلزمات الكانتين ببطاقة ائتمان',
+          orderSerial: '-'
+        }
+      ],
+
+      // الشيكات المستقلة (بدون إذن صرف)
+      checks: [
+        {
+          id: 'chk-1',
+          checkNumber: 'CHQ-88412',
+          issueDate: '2026-12-06',
+          fiscalYear: '2026',
+          bankAccountId: 'bank-egp-1',
+          currency: 'EGP',
+          deptId: 'dept-table',
+          beneficiary: 'مورد مواد غذائية للمائدة',
+          amount: 28000,
+          status: 'cleared',
+          clearedDate: '2026-12-09'
+        },
+        {
+          id: 'chk-2',
+          checkNumber: 'CHQ-88419',
+          issueDate: '2026-12-13',
+          fiscalYear: '2026',
+          bankAccountId: 'bank-eur-1',
+          currency: 'EUR',
+          deptId: 'dept-books-churches',
+          beneficiary: 'حصة دير شقيق من تحويل يورو',
+          amount: 500,
+          status: 'pending',
+          clearedDate: ''
+        }
+      ],
+
+      // التسويات المستقلة (بين الأقسام + بين الخزينة والأقسام)
+      settlements: [
+        {
+          id: 'set-1',
+          scope: 'between_departments',
+          scopeLabel: 'تسوية بين الأقسام (المياه / مشغل الملابس)',
+          fiscalYear: '2026',
+          date: '2026-12-11',
+          currency: 'EGP',
+          totalAmount: 1000,
+          title: 'محاسبة مشغل ملابس الآباء (1000 ج توريد وتوزيع على الآباء)',
+          items: [
+            { targetType: 'department', targetId: 'dept-tailor', targetName: 'مشغل ملابس الآباء', fatherCode: 'F-101', fatherName: 'أبونا مرقس الأنبا توما', side: 'credit', amount: 1000, note: 'توريد قيمة ملابس الآباء' },
+            { targetType: 'father', targetId: 'dept-maint', targetName: 'قسم الصيانة / أبونا مرقس', fatherCode: 'F-101', fatherName: 'أبونا مرقس الأنبا توما', side: 'debit', amount: 300, note: 'حصة أبونا مرقس' },
+            { targetType: 'father', targetId: 'dept-maint', targetName: 'قسم الصيانة / أبونا موسى', fatherCode: 'F-102', fatherName: 'أبونا موسى الأنبا توما', side: 'debit', amount: 200, note: 'حصة أبونا موسى' },
+            { targetType: 'father', targetId: 'dept-clinic', targetName: 'العيادات / أبونا يوحنا', fatherCode: 'F-103', fatherName: 'أبونا يوحنا الأنبا توما', side: 'debit', amount: 500, note: 'حصة أبونا يوحنا' }
+          ]
+        },
+        {
+          id: 'set-2',
+          scope: 'between_treasury_and_departments',
+          scopeLabel: 'تسوية بين الخزينة والأقسام (الكهرباء)',
+          fiscalYear: '2026',
+          date: '2026-12-12',
+          currency: 'EGP',
+          totalAmount: 9000,
+          title: 'توزيع وتسوية استهلاك الكهرباء على الأقسام الإنتاجية والخدمية',
+          items: [
+            { targetType: 'department', targetId: 'dept-agri', targetName: 'المزارع والآبار', fatherCode: 'F-105', fatherName: 'أبونا لوقا الأنبا توما', side: 'debit', amount: 4500, note: 'كهرباء الآبار والري' },
+            { targetType: 'department', targetId: 'dept-pickles', targetName: 'معمل التخليل', fatherCode: 'F-106', fatherName: 'أبونا أنطونيوس الأنبا توما', side: 'debit', amount: 2500, note: 'كهرباء المعمل' },
+            { targetType: 'department', targetId: 'dept-apiary', targetName: 'المنحل', fatherCode: 'F-102', fatherName: 'أبونا موسى الأنبا توما', side: 'debit', amount: 2000, note: 'كهرباء المنحل' }
+          ]
+        }
+      ],
+
+      // دفاتر التبرعات (مفتوح / محدد القيمة بفئات)
+      donationBooks: [
+        {
+          id: 'bk-1',
+          code: 'BK-OPEN-01',
+          entityName: 'مكتب النذور والرحلات',
+          bookType: 'open',
+          denomination: 0,
+          totalReceipts: 0,
+          usedReceipts: 0,
+          spoiledReceipts: 0,
+          spoiledReason: '',
+          fatherCode: 'F-101',
+          fatherName: 'أبونا مرقس الأنبا توما',
+          collectedAmount: 18500,
+          depositedAmount: 15000,
+          varianceAmount: 0,
+          currency: 'EGP',
+          status: 'نشط'
+        },
+        {
+          id: 'bk-2',
+          code: 'BK-FIX-20',
+          entityName: 'كنائس ومحبو الدير',
+          bookType: 'fixed',
+          denomination: 20,
+          totalReceipts: 50,
+          usedReceipts: 35,
+          spoiledReceipts: 2,
+          spoiledReason: 'إيصالات تالفة بسبب المطر',
+          fatherCode: 'F-102',
+          fatherName: 'أبونا موسى الأنبا توما',
+          collectedAmount: 700,
+          depositedAmount: 660,
+          varianceAmount: 40,
+          currency: 'EGP',
+          status: 'مراجعة'
+        },
+        {
+          id: 'bk-3',
+          code: 'BK-FIX-100',
+          entityName: 'المقر بالقاهرة',
+          bookType: 'fixed',
+          denomination: 100,
+          totalReceipts: 30,
+          usedReceipts: 18,
+          spoiledReceipts: 0,
+          spoiledReason: '',
+          fatherCode: 'F-103',
+          fatherName: 'أبونا يوحنا الأنبا توما',
+          collectedAmount: 1800,
+          depositedAmount: 1800,
+          varianceAmount: 0,
+          currency: 'EGP',
+          status: 'نشط'
+        }
+      ],
+
+      // التبرعات العينية (خارج الرصيد النقدي حتى تأكيد البيع)
+      inKindDonations: [
+        {
+          id: 'ik-1',
+          bookCode: 'BK-OPEN-01',
+          fatherCode: 'F-101',
+          fatherName: 'أبونا مرقس الأنبا توما',
+          fiscalYear: '2026',
+          date: '2026-12-08',
+          itemName: 'زيت زيتون نقي - جراكن',
+          quantity: '12 جركن (5 لتر)',
+          notes: 'تبرع عيني من محبي الدير في رحلة المكتب',
+          sold: false,
+          salePrice: 0,
+          saleCurrency: 'EGP',
+          soldDate: ''
+        },
+        {
+          id: 'ik-2',
+          bookCode: 'BK-FIX-100',
+          fatherCode: 'F-103',
+          fatherName: 'أبونا يوحنا الأنبا توما',
+          fiscalYear: '2026',
+          date: '2026-12-04',
+          itemName: 'عسل نحل جبلي',
+          quantity: '10 عبوات',
+          notes: 'تم بيعها بالكانتين وإضافة قيمتها للإيرادات',
+          sold: true,
+          salePrice: 3500,
+          saleCurrency: 'EGP',
+          soldDate: '2026-12-06'
+        }
+      ],
+
+      // سجل التعديلات والحذف والتدقيق
+      auditLogs: [
+        {
+          id: 'log-1',
+          time: '2026-12-14 10:15',
+          actor: 'الوكيل المالي (FIN-01)',
+          action: 'تهيئة النظام',
+          detail: 'تثبيت السنوات المالية (2025 مغلقة، 2026 مفتوحة) وبداية المسلسلات'
+        }
+      ],
+
+      toast: null,
+      modal: null
+    };
+
+    let state = JSON.parse(JSON.stringify(INITIAL_STATE));
+
+    function showToast(message, type = 'info') {
+      state.toast = { message, type };
+      render();
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 3600);
+    }
+
+    function addAuditLog(action, detail) {
+      const actor = state.currentUser ? `${state.currentUser.name} (${state.currentUser.code})` : 'النظام';
+      const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      state.auditLogs.unshift({
+        id: 'log-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        time: now,
+        actor,
+        action,
+        detail
+      });
+    }
+
+    function isYearClosed(yearId) {
+      const fy = state.fiscalYears.find(y => y.id === yearId);
+      return fy ? fy.status === 'closed' : false;
+    }
+
+    function canMutateYear(yearId) {
+      if (!state.currentUser) return false;
+      if (state.currentUser.role === 'bishop') return false;
+      if (isYearClosed(yearId) && state.currentUser.role !== 'financier') {
+        return false;
+      }
+      return true;
+    }
+
+    function formatMoney(amount, symbol = 'ج.م') {
+      const num = Number(amount || 0);
+      return `${num.toLocaleString('en-US', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 })} ${symbol}`;
+    }
+
+    function getCurrencySymbol(code) {
+      const tr = state.treasuries.find(t => t.currency === code);
+      if (tr) return tr.symbol;
+      const bk = state.bankAccounts.find(b => b.currency === code);
+      if (bk) return bk.symbol;
+      return code;
+    }
+
+    function getDeptName(deptId) {
+      return state.departments.find(d => d.id === deptId)?.name || 'غير محدد';
+    }
+
+    function getBankName(bankId) {
+      return state.bankAccounts.find(b => b.id === bankId)?.name || 'غير محدد';
+    }
+
+    function getTreasuryName(trId) {
+      return state.treasuries.find(t => t.id === trId)?.name || 'غير محدد';
+    }
+
+    // =========================================================================
+    // 2. شاشة تسجيل الدخول بكود المستخدم والرقم السري
+    // =========================================================================
+    function renderLoginScreen() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4">
+          <div class="surface-card w-full max-w-xl p-6 sm:p-8 space-y-6">
+            <div class="flex items-center justify-between gap-2 border-b pb-4" style="border-color: var(--border-subtle)">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-xl" style="background: linear-gradient(135deg, #0284c7, #1d4ed8)">
+                  ✝
+                </div>
+                <div>
+                  <h1 class="text-lg sm:text-xl font-extrabold">${state.settings.monasteryName}</h1>
+                  <p class="text-xs" style="color: var(--text-muted)">المنظومة المحاسبية المتكاملة — تسجيل الدخول</p>
+                </div>
+              </div>
+              ${renderThemeSwitcher()}
+            </div>
+
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-sm font-bold mb-1.5">كود المستخدم</label>
+                <input id="login-code" type="text" required placeholder="مثال: FIN-01 أو ACC-01 أو BISHOP-01 أو F-101"
+                  class="w-full px-4 py-2.5 rounded-xl surface-alt text-sm font-semibold focus:outline-none ring-2 ring-transparent focus:ring-sky-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold mb-1.5">الرقم السري</label>
+                <input id="login-pin" type="password" required placeholder="أدخل الرقم السري"
+                  class="w-full px-4 py-2.5 rounded-xl surface-alt text-sm font-semibold focus:outline-none ring-2 ring-transparent focus:ring-sky-500" />
+              </div>
+              <button type="submit" class="btn-game w-full py-3 rounded-xl text-white font-bold text-sm flex items-center justify-center gap-2"
+                style="background: linear-gradient(135deg, #0284c7, #2563eb)">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                دخول إلى النظام المحاسبي
+              </button>
+            </form>
+
+            <div class="surface-alt p-4 space-y-2.5">
+              <div class="text-xs font-extrabold flex items-center justify-between">
+                <span>أكواد الدخول الافتراضية للتجربة السريعة (قابلة للتعديل من الإعدادات):</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <button type="button" onclick="quickFillLogin('BISHOP-01','1001')" class="p-2.5 rounded-xl text-right surface-card hover:scale-[1.01] transition">
+                  <div class="font-bold c-positive">أسقف ورئيس الدير</div>
+                  <div style="color: var(--text-muted)">كود: <b>BISHOP-01</b> | سر: <b>1001</b></div>
+                </button>
+                <button type="button" onclick="quickFillLogin('FIN-01','2002')" class="p-2.5 rounded-xl text-right surface-card hover:scale-[1.01] transition">
+                  <div class="font-bold c-deposit">الوكيل المالي (كامل الصلاحيات)</div>
+                  <div style="color: var(--text-muted)">كود: <b>FIN-01</b> | سر: <b>2002</b></div>
+                </button>
+                <button type="button" onclick="quickFillLogin('ACC-01','3003')" class="p-2.5 rounded-xl text-right surface-card hover:scale-[1.01] transition">
+                  <div class="font-bold" style="color: var(--accent)">مسئول الحسابات / الصراف</div>
+                  <div style="color: var(--text-muted)">كود: <b>ACC-01</b> | سر: <b>3003</b></div>
+                </button>
+                <button type="button" onclick="quickFillLogin('F-101','4101')" class="p-2.5 rounded-xl text-right surface-card hover:scale-[1.01] transition">
+                  <div class="font-bold">أبونا مرقس الأنبا توما (اطلاع)</div>
+                  <div style="color: var(--text-muted)">كود: <b>F-101</b> | سر: <b>4101</b></div>
+                </button>
+              </div>
+              <div class="text-[11px]" style="color: var(--text-muted)">
+                أبونا موسى: كود <b>F-102</b> / سر <b>4102</b> — وباقي الآباء من <b>F-103</b> إلى <b>F-150</b> (أرقام سرية 4103–4150).
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickFillLogin(code, pin) {
+      document.getElementById('login-code').value = code;
+      document.getElementById('login-pin').value = pin;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('login-code').value.trim().toUpperCase();
+      const pin = document.getElementById('login-pin').value.trim();
+      const user = state.users.find(u => u.code.toUpperCase() === code && u.pin === pin && u.active);
+      if (!user) {
+        showToast('كود المستخدم أو الرقم السري غير صحيح', 'error');
+        return;
+      }
+      state.currentUser = user;
+      state.activeNav = user.role === 'father' ? 'father_portal' : 'dashboard';
+      addAuditLog('تسجيل دخول', `دخول ${user.name} (${user.code})`);
+      showToast(`مرحباً بك يا ${user.name}`, 'success');
+    }
+
+    function logoutUser() {
+      addAuditLog('تسجيل خروج', `خروج ${state.currentUser?.name || ''}`);
+      state.currentUser = null;
+      render();
+    }
+
+    // =========================================================================
+    // 3. مبدل الثيمات الأربعة والشريط العلوي والقائمة اليمنى
+    // =========================================================================
+    function renderThemeSwitcher() {
+      const themes = [
+        { id: 'waterdrop-light', label: 'قطرة مياه فاتح' },
+        { id: 'waterdrop-dark', label: 'قطرة مياه غامق' },
+        { id: 'light', label: 'الوضع الفاتح' },
+        { id: 'dark', label: 'الوضع الغامق' }
+      ];
+      return `
+        <select onchange="changeTheme(this.value)" aria-label="اختيار الثيم"
+          class="px-3 py-1.5 rounded-xl text-xs font-bold surface-alt focus:outline-none cursor-pointer">
+          ${themes.map(t => `<option value="${t.id}" ${state.theme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+        </select>
+      `;
+    }
+
+    function changeTheme(themeId) {
+      state.theme = themeId;
+      document.body.setAttribute('data-theme', themeId);
+      render();
+    }
+
+    function getNavItems() {
+      const role = state.currentUser?.role;
+      if (role === 'father') {
+        return [
+          { id: 'father_portal', label: 'حسابي ودفاتري الخاصة', icon: 'user-check' }
+        ];
+      }
+      const items = [
+        { id: 'dashboard', label: 'الشاشة الرئيسية', icon: 'layout-dashboard' },
+        { id: 'orders', label: 'إصدار أذون الصرف (A5)', icon: 'file-plus-2' },
+        { id: 'receipts', label: 'إيصالات الصرف والتوريد والدوري', icon: 'receipt' },
+        { id: 'checks', label: 'الشيكات البنكية', icon: 'check-square' },
+        { id: 'bank_treasury', label: 'تحويلات البنوك للخزينة', icon: 'arrow-left-right' },
+        { id: 'settlements', label: 'التسويات والمقاصات (2 شاشة)', icon: 'scale' },
+        { id: 'treasuries', label: 'الخزائن والعملات والبنوك', icon: 'wallet' },
+        { id: 'donation_books', label: 'دفاتر التبرعات والتبرعات العينية', icon: 'book-open' },
+        { id: 'reports', label: 'التقارير والميزانية العمومية (A4)', icon: 'file-spreadsheet' },
+        { id: 'fiscal_admin', label: 'السنوات والأقسام والآباء والإعدادات', icon: 'settings' }
+      ];
+      if (role === 'bishop') {
+        // رئيس الدير يطلع على كل شيء ومن حقه إصدار إذن الصرف فقط
+        return items;
+      }
+      return items;
+    }
+
+    function renderShell(contentHtml) {
+      const navItems = getNavItems();
+      const currentFy = state.fiscalYears.find(y => y.id === state.activeFiscalYear);
+
+      return `
+        <div class="min-h-screen flex flex-col">
+          <!-- الشريط العلوي -->
+          <header class="topbar-panel no-print sticky top-0 z-30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl surface-alt">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+              </button>
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold" style="background: linear-gradient(135deg, #0284c7, #2563eb)">✝</div>
+                <div>
+                  <div class="text-sm sm:text-base font-extrabold leading-tight">${state.settings.monasteryName}</div>
+                  <div class="text-[11px]" style="color: var(--text-muted)">
+                    المستخدم: <b>${state.currentUser.name}</b> (${state.currentUser.roleLabel})
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- اختيار السنة المالية النشطة -->
+              <div class="flex items-center gap-1.5 surface-alt px-2.5 py-1 rounded-xl">
+                <span class="text-xs font-bold" style="color: var(--text-muted)">السنة المالية:</span>
+                <select onchange="changeActiveFiscalYear(this.value)" class="bg-transparent text-xs font-extrabold focus:outline-none cursor-pointer">
+                  ${state.fiscalYears.map(y => `
+                    <option value="${y.id}" ${state.activeFiscalYear === y.id ? 'selected' : ''}>
+                      ${y.id} ${y.status === 'closed' ? '(مغلقة)' : '(مفتوحة)'}
+                    </option>
+                  `).join('')}
+                </select>
+                ${currentFy?.status === 'closed' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-red-600 text-white font-bold">مغلقة</span>' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-green-600 text-white font-bold">مفتوحة</span>'}
+              </div>
+
+              ${renderThemeSwitcher()}
+
+              <button onclick="logoutUser()" class="btn-game px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white flex items-center gap-1">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                خروج
+              </button>
+            </div>
+          </header>
+
+          <div class="flex flex-1 relative">
+            <!-- القائمة اليمنى -->
+            <aside id="right-sidebar" class="sidebar-panel no-print w-72 shrink-0 hidden lg:block p-3 space-y-1">
+              <div class="px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--text-muted)">
+                القائمة الرئيسية ولوحة التحكم
+              </div>
+              ${navItems.map(item => {
+                const active = state.activeNav === item.id;
+                return `
+                  <button onclick="navigateTo('${item.id}')"
+                    class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-right ${active ? 'text-white shadow-sm' : 'hover:opacity-85'}"
+                    style="${active ? 'background: linear-gradient(135deg, #0284c7, #2563eb)' : 'background: transparent'}">
+                    <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+                    <span>${item.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </aside>
+
+            <!-- المحتوى الرئيسي -->
+            <main class="flex-1 p-3 sm:p-5 lg:p-6 max-w-full overflow-x-hidden space-y-5">
+              ${contentHtml}
+            </main>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleMobileMenu() {
+      const sb = document.getElementById('right-sidebar');
+      sb.classList.toggle('hidden');
+      sb.classList.toggle('fixed');
+      sb.classList.toggle('inset-y-0');
+      sb.classList.toggle('right-0');
+      sb.classList.toggle('top-14');
+      sb.classList.toggle('z-40');
+    }
+
+    function navigateTo(navId) {
+      state.activeNav = navId;
+      const sb = document.getElementById('right-sidebar');
+      if (sb && window.innerWidth < 1024) {
+        sb.classList.add('hidden');
+      }
+      render();
+    }
+
+    function changeActiveFiscalYear(yr) {
+      state.activeFiscalYear = yr;
+      state.reportYear = yr;
+      render();
+    }
+
+    // =========================================================================
+    // 4. الشاشة الرئيسية (خزينة الدير، البنوك شركات/أفراد، أوعية، أحدث المعاملات)
+    // =========================================================================
+    function renderDashboard() {
+      const companyBanks = state.bankAccounts.filter(b => b.category === 'company');
+      const individualBanks = state.bankAccounts.filter(b => b.category === 'individual');
+
+      // تصفية أحدث المعاملات حسب التبويبات الثلاثة
+      let filteredTx = [];
+      if (state.txTab === 'treasury') {
+        filteredTx = state.transactions.filter(t => t.source === 'treasury');
+      } else if (state.txTab === 'foreign') {
+        filteredTx = state.transactions.filter(t => t.currency === state.selectedForeignCurrency);
+      } else if (state.txTab === 'banks') {
+        filteredTx = state.transactions.filter(t => t.source === 'bank' && t.accountId === state.selectedBankAccountId);
+      }
+
+      const foreignCurrencies = [...new Set([
+        ...state.treasuries.filter(t => t.currency !== 'EGP').map(t => t.currency),
+        ...state.bankAccounts.filter(b => b.currency !== 'EGP').map(b => b.currency)
+      ])];
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-extrabold">لوحة المعلومات والأرصدة</h1>
+            <p class="text-xs" style="color: var(--text-muted)">نظرة شاملة على خزائن الدير والبنوك والأوعية الادخارية وأحدث الحركات</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            ${state.currentUser.role === 'bishop' || state.currentUser.role === 'financier' || state.currentUser.role === 'accountant' ? `
+              <button onclick="navigateTo('orders')" class="btn-game px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600">+ إصدار إذن صرف</button>
+            ` : ''}
+            ${state.currentUser.role !== 'bishop' ? `
+              <button onclick="navigateTo('receipts')" class="btn-game px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-green-600">+ إيصال توريد / صرف</button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- أولاً: خزينة الدير -->
+        <section class="surface-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold flex items-center gap-2">
+              <i data-lucide="vault" class="w-5 h-5 text-sky-600"></i>
+              أولاً: خزينة الدير (عملات مستقلة)
+            </h2>
+            <button onclick="navigateTo('treasuries')" class="text-xs font-bold underline" style="color: var(--accent)">إدارة الخزائن والعملات</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${state.treasuries.map(tr => {
+              const balClass = tr.balance < 0 ? 'c-withdraw' : (tr.balance > 0 ? 'c-positive' : '');
+              return `
+                <div class="surface-alt p-4 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold" style="color: var(--text-muted)">${tr.name}</span>
+                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg" style="background: var(--accent-soft); color: var(--accent)">${tr.currencyLabel} (${tr.currency})</span>
+                  </div>
+                  <div class="text-2xl font-extrabold ${balClass}">${formatMoney(tr.balance, tr.symbol)}</div>
+                  <div class="text-[11px]" style="color: var(--text-muted)">رصيد أول المدة: ${formatMoney(tr.openingBalance, tr.symbol)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- ثانياً: الحسابات البنكية (شركات وأفراد) -->
+        <section class="surface-card p-4 sm:p-5 space-y-4">
+          <h2 class="text-base font-extrabold flex items-center gap-2">
+            <i data-lucide="landmark" class="w-5 h-5 text-blue-600"></i>
+            ثانياً: الحسابات البنكية (شركات وأفراد)
+          </h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="surface-alt p-4 space-y-2.5">
+              <div class="text-sm font-extrabold border-b pb-1.5" style="border-color: var(--border-subtle)">حسابات الشركات</div>
+              ${companyBanks.map(b => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl surface-card">
+                  <div>
+                    <div class="text-xs font-bold">${b.name}</div>
+                    <div class="text-[11px]" style="color: var(--text-muted)">العملة: ${b.currency}</div>
+                  </div>
+                  <div class="text-sm font-extrabold ${b.balance < 0 ? 'c-withdraw' : 'c-positive'}">${formatMoney(b.balance, b.symbol)}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="surface-alt p-4 space-y-2.5">
+              <div class="text-sm font-extrabold border-b pb-1.5" style="border-color: var(--border-subtle)">حسابات الأفراد</div>
+              ${individualBanks.map(b => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl surface-card">
+                  <div>
+                    <div class="text-xs font-bold">${b.name}</div>
+                    <div class="text-[11px]" style="color: var(--text-muted)">العملة: ${b.currency}</div>
+                  </div>
+                  <div class="text-sm font-extrabold ${b.balance < 0 ? 'c-withdraw' : 'c-positive'}">${formatMoney(b.balance, b.symbol)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- ثالثاً: الأوعية الادخارية -->
+        <section class="surface-card p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-extrabold flex items-center gap-2">
+            <i data-lucide="piggy-bank" class="w-5 h-5 text-emerald-600"></i>
+            ثالثاً: الأوعية الادخارية (شهادات استثمار وودائع)
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${state.savingsVessels.map(sv => `
+              <div class="surface-alt p-3.5 space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold">${sv.name}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-blue-600/10 text-blue-600 font-bold">${sv.type}</span>
+                </div>
+                <div class="text-lg font-extrabold c-positive">${formatMoney(sv.balance, sv.symbol)}</div>
+                <div class="text-[11px]" style="color: var(--text-muted)">العائد: ${sv.rate} | الاستحقاق: ${sv.maturityDate}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- رابعاً: أحدث المعاملات مقسمة إلى 3 تبويبات -->
+        <section class="surface-card p-4 sm:p-5 space-y-3">
+          <h2 class="text-base font-extrabold flex items-center gap-2">
+            <i data-lucide="history" class="w-5 h-5 text-sky-600"></i>
+            رابعاً: أحدث المعاملات
+          </h2>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setTxTab('treasury')" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold ${state.txTab === 'treasury' ? 'text-white bg-sky-600' : 'surface-alt'}">
+              خزينة الدير
+            </button>
+            <button onclick="setTxTab('foreign')" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold ${state.txTab === 'foreign' ? 'text-white bg-sky-600' : 'surface-alt'}">
+              العملات الأجنبية
+            </button>
+            <button onclick="setTxTab('banks')" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold ${state.txTab === 'banks' ? 'text-white bg-sky-600' : 'surface-alt'}">
+              البنوك
+            </button>
+          </div>
+
+          ${state.txTab === 'foreign' ? `
+            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl surface-alt">
+              <span class="text-xs font-bold">اختر العملة الأجنبية:</span>
+              ${foreignCurrencies.map(curr => `
+                <button onclick="selectForeignCurrency('${curr}')" class="px-3 py-1 rounded-lg text-xs font-bold ${state.selectedForeignCurrency === curr ? 'bg-blue-600 text-white' : 'surface-card'}">
+                  ${curr}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${state.txTab === 'banks' ? `
+            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl surface-alt">
+              <span class="text-xs font-bold">اختر الحساب البنكي:</span>
+              <select onchange="selectBankAccount(this.value)" class="px-3 py-1.5 rounded-lg text-xs font-bold surface-card">
+                ${state.bankAccounts.map(b => `<option value="${b.id}" ${state.selectedBankAccountId === b.id ? 'selected' : ''}>${b.name} (${b.currency})</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right border-collapse">
+              <thead>
+                <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                  <th class="py-2.5 px-2">المسلسل</th>
+                  <th class="py-2.5 px-2">التاريخ</th>
+                  <th class="py-2.5 px-2">السنة</th>
+                  <th class="py-2.5 px-2">النوع</th>
+                  <th class="py-2.5 px-2">القسم</th>
+                  <th class="py-2.5 px-2">الأب / المستلم</th>
+                  <th class="py-2.5 px-2">المبلغ</th>
+                  <th class="py-2.5 px-2">بيان</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filteredTx.length ? filteredTx.map(tx => {
+                  const isIn = tx.kind === 'deposit';
+                  return `
+                    <tr class="border-b" style="border-color: var(--border-subtle)">
+                      <td class="py-2.5 px-2 font-bold">${tx.serial}</td>
+                      <td class="py-2.5 px-2">${tx.date}</td>
+                      <td class="py-2.5 px-2">${tx.fiscalYear}</td>
+                      <td class="py-2.5 px-2 font-bold ${isIn ? 'c-deposit' : 'c-withdraw'}">${isIn ? 'توريد (+)' : 'صرف / سحب (-)'}</td>
+                      <td class="py-2.5 px-2">${getDeptName(tx.deptId)}</td>
+                      <td class="py-2.5 px-2">${tx.fatherName || tx.recipient}</td>
+                      <td class="py-2.5 px-2 font-extrabold ${isIn ? 'c-deposit' : 'c-withdraw'}">${isIn ? '+' : '-'}${formatMoney(tx.amount, getCurrencySymbol(tx.currency))}</td>
+                      <td class="py-2.5 px-2" style="color: var(--text-muted)">${tx.notes}</td>
+                    </tr>
+                  `;
+                }).join('') : `<tr><td colspan="8" class="py-6 text-center" style="color: var(--text-muted)">لا توجد معاملات مطابقة لهذا التبويب</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function setTxTab(tab) { state.txTab = tab; render(); }
+    function selectForeignCurrency(c) { state.selectedForeignCurrency = c; render(); }
+    function selectBankAccount(id) { state.selectedBankAccountId = id; render(); }
+
+    // =========================================================================
+    // 5. شاشة إصدار أذون الصرف (A5) وتنفيذ الصرف من الخزينة
+    // =========================================================================
+    function renderOrdersScreen() {
+      const fathers = state.users.filter(u => u.role === 'father');
+      const canIssueOrder = ['bishop', 'financier', 'accountant'].includes(state.currentUser.role);
+      const canDisburseOrder = ['financier', 'accountant'].includes(state.currentUser.role);
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-extrabold">أذون الصرف من الخزينة (طباعة A5)</h1>
+              <p class="text-xs" style="color: var(--text-muted)">يصدر رئيس الدير إذن الصرف ويظهر "جارِ الصرف" حتى ينفذه الصراف ويخصم من الخزينة</p>
+            </div>
+          </div>
+
+          ${canIssueOrder ? `
+            <form onsubmit="createDisbursementOrder(event)" class="surface-card p-4 sm:p-5 space-y-4">
+              <h2 class="text-sm font-extrabold">إصدار إذن صرف جديد (مسلسل تلقائي بدءاً من ${state.settings.serialStarts.order})</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">السنة المالية</label>
+                  <select id="ord-fy" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.fiscalYears.map(y => `<option value="${y.id}" ${state.activeFiscalYear === y.id ? 'selected' : ''}>${y.id} ${y.status === 'closed' ? '(مغلقة)' : ''}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">التاريخ</label>
+                  <input id="ord-date" type="date" value="2026-12-14" required class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">القسم</label>
+                  <select id="ord-dept" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">الأب طالب الصرف / المستلم</label>
+                  <select id="ord-father" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${fathers.map(f => `<option value="${f.code}">${f.name} (${f.code})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">الخزينة / العملة</label>
+                  <select id="ord-treasury" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.treasuries.map(t => `<option value="${t.id}">${t.name} (${t.currency})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">المبلغ</label>
+                  <input id="ord-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold mb-1">غرض الصرف / البيان</label>
+                  <input id="ord-purpose" type="text" required placeholder="مثال: مصروفات صيانة أو سفر أو علاج" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+              </div>
+              <button type="submit" class="btn-game px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-blue-600">
+                إصدار إذن الصرف
+              </button>
+            </form>
+          ` : ''}
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">سجل أذون الصرف</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                    <th class="py-2.5 px-2">رقم الإذن</th>
+                    <th class="py-2.5 px-2">التاريخ</th>
+                    <th class="py-2.5 px-2">السنة</th>
+                    <th class="py-2.5 px-2">القسم</th>
+                    <th class="py-2.5 px-2">الأب المستلم</th>
+                    <th class="py-2.5 px-2">المبلغ</th>
+                    <th class="py-2.5 px-2">الحالة</th>
+                    <th class="py-2.5 px-2 no-print">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.orders.map(o => {
+                    const isDisbursed = o.status === 'disbursed';
+                    return `
+                      <tr class="border-b" style="border-color: var(--border-subtle)">
+                        <td class="py-2.5 px-2 font-extrabold">${o.serial}</td>
+                        <td class="py-2.5 px-2">${o.date}</td>
+                        <td class="py-2.5 px-2">${o.fiscalYear}</td>
+                        <td class="py-2.5 px-2">${getDeptName(o.deptId)}</td>
+                        <td class="py-2.5 px-2">${o.fatherName}</td>
+                        <td class="py-2.5 px-2 font-extrabold c-withdraw">${formatMoney(o.amount, getCurrencySymbol(o.currency))}</td>
+                        <td class="py-2.5 px-2">
+                          ${isDisbursed
+                            ? `<span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-green-600/15 text-green-600">تم الصرف (${o.receiptSerial})</span>`
+                            : `<span class="px-2 py-0.5 rounded-lg text-xs font-bold bg-red-600/15 text-red-600">جارِ الصرف</span>`
+                          }
+                        </td>
+                        <td class="py-2.5 px-2 no-print flex flex-wrap gap-1.5">
+                          <button onclick="openPrintA5Order('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold surface-alt hover:opacity-80">طباعة A5</button>
+                          ${!isDisbursed && canDisburseOrder ? `
+                            <button onclick="disburseOrder('${o.id}')" class="btn-game px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-green-600">تم الصرف</button>
+                          ` : ''}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function nextSerial(type, prefix) {
+      const usedNumbers = state.orders
+        .filter(o => type === 'order')
+        .map(o => parseInt(o.serial.replace(/\D/g, ''), 10))
+        .concat(
+          state.transactions
+            .filter(t => (type === 'deposit' && t.kind === 'deposit') || (type === 'payment' && (t.kind === 'withdraw' || t.kind === 'periodic')))
+            .map(t => parseInt(t.serial.replace(/\D/g, ''), 10))
+        )
+        .filter(n => !Number.isNaN(n));
+
+      const startVal = state.settings.serialStarts[type] || 1;
+      const maxUsed = usedNumbers.length ? Math.max(...usedNumbers) : 0;
+      const nextNum = Math.max(startVal, maxUsed + 1);
+      return `${prefix}-${nextNum}`;
+    }
+
+    function createDisbursementOrder(e) {
+      e.preventDefault();
+      const fy = document.getElementById('ord-fy').value;
+      if (!canMutateYear(fy)) {
+        showToast('السنة المالية مغلقة أو ليس لديك صلاحية التعديل في هذه السنة', 'error');
+        return;
+      }
+      const father = state.users.find(u => u.code === document.getElementById('ord-father').value);
+      const tr = state.treasuries.find(t => t.id === document.getElementById('ord-treasury').value);
+      const serial = nextSerial('order', 'إذن');
+      const newOrder = {
+        id: 'ord-' + Date.now(),
+        serial,
+        fiscalYear: fy,
+        date: document.getElementById('ord-date').value,
+        deptId: document.getElementById('ord-dept').value,
+        fatherCode: father.code,
+        fatherName: father.name,
+        treasuryId: tr.id,
+        currency: tr.currency,
+        amount: parseFloat(document.getElementById('ord-amount').value),
+        purpose: document.getElementById('ord-purpose').value.trim(),
+        issuedBy: state.settings.bishopDisplayName,
+        status: 'pending',
+        receiptSerial: null
+      };
+      state.orders.unshift(newOrder);
+      addAuditLog('إصدار إذن صرف', `إصدار ${serial} بمبلغ ${formatMoney(newOrder.amount, tr.symbol)} لـ ${father.name}`);
+      showToast(`تم إصدار إذن الصرف رقم ${serial} وحالته: جارِ الصرف`, 'success');
+    }
+
+    function disburseOrder(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order || order.status === 'disbursed') return;
+      if (!canMutateYear(order.fiscalYear)) {
+        showToast('لا يمكن الصرف على سنة مالية مغلقة إلا بإذن الوكيل المالي', 'error');
+        return;
+      }
+      const tr = state.treasuries.find(t => t.id === order.treasuryId);
+      if (!tr) return;
+
+      const receiptSerial = nextSerial('payment', 'صرف');
+      tr.balance = Number(tr.balance) - Number(order.amount);
+      order.status = 'disbursed';
+      order.receiptSerial = receiptSerial;
+
+      state.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        serial: receiptSerial,
+        kind: 'withdraw',
+        source: 'treasury',
+        accountId: tr.id,
+        currency: tr.currency,
+        amount: order.amount,
+        fiscalYear: order.fiscalYear,
+        date: new Date().toISOString().slice(0, 10),
+        deptId: order.deptId,
+        fatherCode: order.fatherCode,
+        fatherName: order.fatherName,
+        recipient: order.fatherName,
+        notes: `${order.purpose} (إيصال استكمال إذن ${order.serial})`,
+        orderSerial: order.serial
+      });
+
+      addAuditLog('تنفيذ صرف إذن', `صرف ${order.serial} بإيصال ${receiptSerial} وخصم ${formatMoney(order.amount, tr.symbol)} من ${tr.name}`);
+      showToast(`تم الصرف بإيصال ${receiptSerial} وخصم المبلغ من الخزينة`, 'success');
+    }
+
+    function openPrintA5Order(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      state.modal = {
+        type: 'print_a5',
+        title: `إذن صرف A5 — ${o.serial}`,
+        html: `
+          <div class="print-only-sheet print-a5 bg-white text-slate-900 rounded-xl p-6 space-y-5 border">
+            <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
+              <div>
+                <div class="font-extrabold text-base">${state.settings.monasteryName}</div>
+                <div class="text-xs text-slate-600">إذن صرف نقدي من الخزينة (حجم A5)</div>
+              </div>
+              <div class="text-left text-xs font-bold">
+                <div>رقم المسلسل: <span class="text-red-700">${o.serial}</span></div>
+                <div>التاريخ: ${o.date} | السنة: ${o.fiscalYear}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-lg border">
+              <div><b>القسم:</b> ${getDeptName(o.deptId)}</div>
+              <div><b>الأب المستلم:</b> ${o.fatherName} (${o.fatherCode})</div>
+              <div><b>الخزينة / العملة:</b> ${getTreasuryName(o.treasuryId)} (${o.currency})</div>
+              <div><b>الحالة:</b> ${o.status === 'disbursed' ? `تم الصرف (${o.receiptSerial})` : 'جارِ الصرف'}</div>
+            </div>
+
+            <div class="p-3 rounded-lg border text-sm">
+              <div class="text-xs text-slate-500 mb-1">المبلغ المطلوب صرفه:</div>
+              <div class="text-xl font-extrabold text-red-700">${formatMoney(o.amount, getCurrencySymbol(o.currency))}</div>
+              <div class="text-xs mt-2"><b>الغرض والبيان:</b> ${o.purpose}</div>
+            </div>
+
+            <div class="pt-10 grid grid-cols-2 gap-6 text-xs font-bold">
+              <div class="text-right">
+                <div class="mb-8">توقيع الأب المستلم:</div>
+                <div class="border-t border-dashed border-slate-600 pt-1">........................................</div>
+              </div>
+              <div class="text-left">
+                <div class="mb-8">يعتمد، ${state.settings.bishopDisplayName}:</div>
+                <div class="border-t border-dashed border-slate-600 pt-1">${o.issuedBy}</div>
+              </div>
+            </div>
+          </div>
+        `
+      };
+      render();
+    }
+
+    // =========================================================================
+    // 6. شاشة إيصالات الصرف والتوريد والمصروفات الدورية (A5) + تعديل/حذف
+    // =========================================================================
+    function renderReceiptsScreen() {
+      if (state.currentUser.role === 'bishop') {
+        return `<div class="surface-card p-6 text-center space-y-2">
+          <div class="text-base font-extrabold">صلاحية رئيس الدير</div>
+          <p class="text-xs" style="color: var(--text-muted)">من حق رئيس الدير الاطلاع على كل الحسابات وإصدار أذون الصرف، بينما يتولى الصراف والوكيل إصدار إيصالات الصرف والتوريد.</p>
+        </div>`;
+      }
+
+      const fathers = state.users.filter(u => u.role === 'father');
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-xl font-extrabold">إيصالات الصرف والتوريد والمصروفات الدورية (A5)</h1>
+            <p class="text-xs" style="color: var(--text-muted)">إصدار إيصال توريد للخزينة أو إيصال صرف / مصروف دوري مباشر بدون إذن صرف</p>
+          </div>
+
+          <form onsubmit="createReceiptTx(event)" class="surface-card p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-extrabold">تسجيل حركة جديدة</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">نوع الحركة</label>
+                <select id="rx-kind" onchange="toggleRxSource()" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  <option value="deposit">إيصال توريد للخزينة (+)</option>
+                  <option value="withdraw">إيصال صرف من الخزينة (-)</option>
+                  <option value="periodic">مصروف دوري بدون إذن صرف (-)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">السنة المالية</label>
+                <select id="rx-fy" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.fiscalYears.map(y => `<option value="${y.id}" ${state.activeFiscalYear === y.id ? 'selected' : ''}>${y.id} ${y.status === 'closed' ? '(مغلقة)' : ''}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">التاريخ</label>
+                <input id="rx-date" type="date" value="2026-12-14" required class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">الخزينة / العملة</label>
+                <select id="rx-treasury" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.treasuries.map(t => `<option value="${t.id}">${t.name} (${t.currency})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">القسم</label>
+                <select id="rx-dept" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">الأب المرتبط بالحركة</label>
+                <select id="rx-father" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${fathers.map(f => `<option value="${f.code}">${f.name} (${f.code})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">المبلغ</label>
+                <input id="rx-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">البيان / الملاحظات</label>
+                <input id="rx-notes" type="text" required placeholder="تفاصيل التوريد أو الصرف أو المصروف الدوري" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+            </div>
+            <button type="submit" class="btn-game px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-green-600">
+              حفظ وإصدار الإيصال (A5)
+            </button>
+          </form>
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">سجل الإيصالات والحركات (مع إمكانية الطباعة A5 أو التعديل والحذف)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                    <th class="py-2.5 px-2">المسلسل</th>
+                    <th class="py-2.5 px-2">التاريخ</th>
+                    <th class="py-2.5 px-2">السنة</th>
+                    <th class="py-2.5 px-2">النوع</th>
+                    <th class="py-2.5 px-2">القسم</th>
+                    <th class="py-2.5 px-2">الأب</th>
+                    <th class="py-2.5 px-2">المبلغ</th>
+                    <th class="py-2.5 px-2 no-print">إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.transactions.map(tx => {
+                    const isDeposit = tx.kind === 'deposit';
+                    const kindLabel = tx.kind === 'deposit' ? 'توريد' : (tx.kind === 'periodic' ? 'مصروف دوري' : 'صرف');
+                    return `
+                      <tr class="border-b" style="border-color: var(--border-subtle)">
+                        <td class="py-2.5 px-2 font-bold">${tx.serial}</td>
+                        <td class="py-2.5 px-2">${tx.date}</td>
+                        <td class="py-2.5 px-2">${tx.fiscalYear}</td>
+                        <td class="py-2.5 px-2 font-bold ${isDeposit ? 'c-deposit' : 'c-withdraw'}">${kindLabel}</td>
+                        <td class="py-2.5 px-2">${getDeptName(tx.deptId)}</td>
+                        <td class="py-2.5 px-2">${tx.fatherName}</td>
+                        <td class="py-2.5 px-2 font-extrabold ${isDeposit ? 'c-deposit' : 'c-withdraw'}">${isDeposit ? '+' : '-'}${formatMoney(tx.amount, getCurrencySymbol(tx.currency))}</td>
+                        <td class="py-2.5 px-2 no-print flex flex-wrap gap-1">
+                          <button onclick="openPrintA5Receipt('${tx.id}')" class="px-2 py-1 rounded-lg text-xs font-bold surface-alt">A5</button>
+                          ${state.currentUser.canEditDelete ? `
+                            <button onclick="editTxModal('${tx.id}')" class="px-2 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">تعديل</button>
+                            <button onclick="deleteTx('${tx.id}')" class="px-2 py-1 rounded-lg text-xs font-bold bg-red-600 text-white">حذف</button>
+                          ` : ''}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleRxSource() {}
+
+    function createReceiptTx(e) {
+      e.preventDefault();
+      const kind = document.getElementById('rx-kind').value;
+      const fy = document.getElementById('rx-fy').value;
+      if (!canMutateYear(fy)) {
+        showToast('السنة المالية مغلقة ولا يمكن الإضافة عليها إلا بإذن الوكيل المالي', 'error');
+        return;
+      }
+      const tr = state.treasuries.find(t => t.id === document.getElementById('rx-treasury').value);
+      const father = state.users.find(u => u.code === document.getElementById('rx-father').value);
+      const amount = parseFloat(document.getElementById('rx-amount').value);
+
+      const isDeposit = kind === 'deposit';
+      const serial = isDeposit
+        ? nextSerial('deposit', 'توريد')
+        : nextSerial('payment', kind === 'periodic' ? 'دوري' : 'صرف');
+
+      tr.balance = Number(tr.balance) + (isDeposit ? amount : -amount);
+
+      const newTx = {
+        id: 'tx-' + Date.now(),
+        serial,
+        kind,
+        source: 'treasury',
+        accountId: tr.id,
+        currency: tr.currency,
+        amount,
+        fiscalYear: fy,
+        date: document.getElementById('rx-date').value,
+        deptId: document.getElementById('rx-dept').value,
+        fatherCode: father.code,
+        fatherName: father.name,
+        recipient: isDeposit ? tr.name : father.name,
+        notes: document.getElementById('rx-notes').value.trim(),
+        orderSerial: kind === 'periodic' ? 'بدون إذن (دوري)' : '-'
+      };
+
+      state.transactions.unshift(newTx);
+      addAuditLog('إصدار إيصال', `${serial} بمبلغ ${formatMoney(amount, tr.symbol)} في ${tr.name}`);
+      showToast(`تم حفظ الإيصال رقم ${serial} وتحديث رصيد الخزينة`, 'success');
+    }
+
+    function openPrintA5Receipt(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const isDeposit = tx.kind === 'deposit';
+      state.modal = {
+        type: 'print_a5',
+        title: `إيصال ${isDeposit ? 'توريد' : 'صرف'} A5 — ${tx.serial}`,
+        html: `
+          <div class="print-only-sheet print-a5 bg-white text-slate-900 rounded-xl p-6 space-y-5 border">
+            <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
+              <div>
+                <div class="font-extrabold text-base">${state.settings.monasteryName}</div>
+                <div class="text-xs text-slate-600">${isDeposit ? 'إيصال توريد للخزينة (حجم A5)' : 'إيصال صرف من الخزينة (حجم A5)'}</div>
+              </div>
+              <div class="text-left text-xs font-bold">
+                <div>رقم الإيصال: <span class="${isDeposit ? 'text-green-700' : 'text-red-700'}">${tx.serial}</span></div>
+                <div>التاريخ: ${tx.date} | السنة: ${tx.fiscalYear}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-lg border">
+              <div><b>القسم:</b> ${getDeptName(tx.deptId)}</div>
+              <div><b>الأب / المستلم:</b> ${tx.fatherName || tx.recipient}</div>
+              <div><b>الجهة / الخزينة:</b> ${getTreasuryName(tx.accountId) !== 'غير محدد' ? getTreasuryName(tx.accountId) : getBankName(tx.accountId)}</div>
+              <div><b>العملة:</b> ${tx.currency}</div>
+            </div>
+            <div class="p-3 rounded-lg border text-sm">
+              <div class="text-xs text-slate-500">المبلغ:</div>
+              <div class="text-xl font-extrabold ${isDeposit ? 'text-green-700' : 'text-red-700'}">${formatMoney(tx.amount, getCurrencySymbol(tx.currency))}</div>
+              <div class="text-xs mt-2"><b>البيان:</b> ${tx.notes}</div>
+            </div>
+            <div class="pt-10 grid grid-cols-2 gap-6 text-xs font-bold">
+              <div class="text-right">
+                <div class="mb-8">توقيع المستلم / المسئول:</div>
+                <div class="border-t border-dashed border-slate-600 pt-1">........................................</div>
+              </div>
+              <div class="text-left">
+                <div class="mb-8">يعتمد، ${state.settings.bishopDisplayName}:</div>
+                <div class="border-t border-dashed border-slate-600 pt-1">${state.settings.bishopDisplayName}</div>
+              </div>
+            </div>
+          </div>
+        `
+      };
+      render();
+    }
+
+    function editTxModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      if (!canMutateYear(tx.fiscalYear)) {
+        showToast('السنة المالية مغلقة ولا يمكن تعديل حركاتها إلا بإذن الوكيل المالي', 'error');
+        return;
+      }
+      state.modal = {
+        type: 'edit_tx',
+        txId,
+        html: `
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold">تعديل العملية المحاسبية (${tx.serial})</h3>
+            <div>
+              <label class="block text-xs font-bold mb-1">المبلغ</label>
+              <input id="edit-tx-amount" type="number" step="0.01" value="${tx.amount}" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">البيان</label>
+              <input id="edit-tx-notes" type="text" value="${tx.notes}" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+            </div>
+            <button onclick="saveEditTx('${tx.id}')" class="btn-game w-full py-2.5 rounded-xl text-xs font-extrabold text-white bg-blue-600">حفظ التعديل</button>
+          </div>
+        `
+      };
+      render();
+    }
+
+    function saveEditTx(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const newAmount = parseFloat(document.getElementById('edit-tx-amount').value);
+      const newNotes = document.getElementById('edit-tx-notes').value.trim();
+      const diff = newAmount - Number(tx.amount);
+      const sign = tx.kind === 'deposit' ? 1 : -1;
+
+      if (tx.source === 'treasury') {
+        const tr = state.treasuries.find(t => t.id === tx.accountId);
+        if (tr) tr.balance = Number(tr.balance) + diff * sign;
+      } else if (tx.source === 'bank') {
+        const bk = state.bankAccounts.find(b => b.id === tx.accountId);
+        if (bk) bk.balance = Number(bk.balance) + diff * sign;
+      }
+
+      addAuditLog('تعديل عملية', `تعديل ${tx.serial} من ${tx.amount} إلى ${newAmount}`);
+      tx.amount = newAmount;
+      tx.notes = newNotes;
+      state.modal = null;
+      showToast('تم تعديل العملية وتحديث الرصيد', 'success');
+    }
+
+    function deleteTx(txId) {
+      const idx = state.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      const tx = state.transactions[idx];
+      if (!canMutateYear(tx.fiscalYear)) {
+        showToast('السنة المالية مغلقة ولا يمكن حذف حركاتها إلا بإذن الوكيل المالي', 'error');
+        return;
+      }
+      const reverseSign = tx.kind === 'deposit' ? -1 : 1;
+      if (tx.source === 'treasury') {
+        const tr = state.treasuries.find(t => t.id === tx.accountId);
+        if (tr) tr.balance = Number(tr.balance) + Number(tx.amount) * reverseSign;
+      } else if (tx.source === 'bank') {
+        const bk = state.bankAccounts.find(b => b.id === tx.accountId);
+        if (bk) bk.balance = Number(bk.balance) + Number(tx.amount) * reverseSign;
+      }
+      addAuditLog('حذف عملية', `حذف العملية ${tx.serial} بقيمة ${tx.amount} ${tx.currency}`);
+      state.transactions.splice(idx, 1);
+      showToast('تم حذف العملية وعكس أثرها على الرصيد', 'success');
+    }
+
+    // =========================================================================
+    // 7. الشيكات البنكية المستقلة (بدون إذن صرف) + التحويل من البنوك للخزينة
+    // =========================================================================
+    function renderChecksScreen() {
+      const canOperate = state.currentUser.role !== 'bishop';
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-xl font-extrabold">شاشة الشيكات البنكية المستقلة</h1>
+            <p class="text-xs" style="color: var(--text-muted)">يسجل الصراف الشيك الصادر من رئيس الدير دون إذن صرف، وعند صرفه يُخصم من البنك ويظهر في مسحوبات القسم</p>
+          </div>
+
+          ${canOperate ? `
+            <form onsubmit="addCheck(event)" class="surface-card p-4 sm:p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">رقم الشيك</label>
+                  <input id="chk-num" type="text" required placeholder="مثال: CHQ-9001" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">تاريخ الإصدار</label>
+                  <input id="chk-date" type="date" value="2026-12-14" required class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">السنة المالية</label>
+                  <select id="chk-fy" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.fiscalYears.map(y => `<option value="${y.id}" ${state.activeFiscalYear === y.id ? 'selected' : ''}>${y.id}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">الحساب البنكي / العملة</label>
+                  <select id="chk-bank" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.bankAccounts.map(b => `<option value="${b.id}">${b.name} (${b.currency})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">القسم</label>
+                  <select id="chk-dept" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">المستلم</label>
+                  <input id="chk-ben" type="text" required placeholder="اسم المستلم أو الجهة" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">المبلغ</label>
+                  <input id="chk-amt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="btn-game w-full py-2.5 rounded-xl text-xs font-extrabold text-white bg-blue-600">تسجيل الشيك (جارِ الصرف)</button>
+                </div>
+              </div>
+            </form>
+          ` : ''}
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">سجل الشيكات</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                    <th class="py-2 px-2">رقم الشيك</th>
+                    <th class="py-2 px-2">تاريخ الإصدار</th>
+                    <th class="py-2 px-2">البنك</th>
+                    <th class="py-2 px-2">القسم</th>
+                    <th class="py-2 px-2">المستلم</th>
+                    <th class="py-2 px-2">المبلغ</th>
+                    <th class="py-2 px-2">الحالة</th>
+                    <th class="py-2 px-2 no-print">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.checks.map(c => `
+                    <tr class="border-b" style="border-color: var(--border-subtle)">
+                      <td class="py-2 px-2 font-bold">${c.checkNumber}</td>
+                      <td class="py-2 px-2">${c.issueDate}</td>
+                      <td class="py-2 px-2">${getBankName(c.bankAccountId)}</td>
+                      <td class="py-2 px-2">${getDeptName(c.deptId)}</td>
+                      <td class="py-2 px-2">${c.beneficiary}</td>
+                      <td class="py-2 px-2 font-extrabold c-withdraw">${formatMoney(c.amount, getCurrencySymbol(c.currency))}</td>
+                      <td class="py-2 px-2 font-bold ${c.status === 'cleared' ? 'c-deposit' : 'c-withdraw'}">
+                        ${c.status === 'cleared' ? `تم الصرف في ${c.clearedDate}` : 'جارِ الصرف'}
+                      </td>
+                      <td class="py-2 px-2 no-print">
+                        ${c.status === 'pending' && canOperate ? `
+                          <button onclick="clearCheck('${c.id}')" class="btn-game px-3 py-1 rounded-lg text-xs font-bold text-white bg-green-600">تأكيد الصرف من البنك</button>
+                        ` : '-'}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCheck(e) {
+      e.preventDefault();
+      const fy = document.getElementById('chk-fy').value;
+      if (!canMutateYear(fy)) {
+        showToast('السنة المالية مغلقة', 'error');
+        return;
+      }
+      const bank = state.bankAccounts.find(b => b.id === document.getElementById('chk-bank').value);
+      const chk = {
+        id: 'chk-' + Date.now(),
+        checkNumber: document.getElementById('chk-num').value.trim(),
+        issueDate: document.getElementById('chk-date').value,
+        fiscalYear: fy,
+        bankAccountId: bank.id,
+        currency: bank.currency,
+        deptId: document.getElementById('chk-dept').value,
+        beneficiary: document.getElementById('chk-ben').value.trim(),
+        amount: parseFloat(document.getElementById('chk-amt').value),
+        status: 'pending',
+        clearedDate: ''
+      };
+      state.checks.unshift(chk);
+      addAuditLog('تسجيل شيك', `تسجيل شيك ${chk.checkNumber} بمبلغ ${formatMoney(chk.amount, bank.symbol)}`);
+      showToast('تم تسجيل الشيك بحالة: جارِ الصرف', 'success');
+    }
+
+    function clearCheck(id) {
+      const chk = state.checks.find(c => c.id === id);
+      if (!chk || chk.status === 'cleared') return;
+      if (!canMutateYear(chk.fiscalYear)) {
+        showToast('السنة المالية مغلقة', 'error');
+        return;
+      }
+      const bank = state.bankAccounts.find(b => b.id === chk.bankAccountId);
+      const clearDate = new Date().toISOString().slice(0, 10);
+      chk.status = 'cleared';
+      chk.clearedDate = clearDate;
+      if (bank) bank.balance = Number(bank.balance) - Number(chk.amount);
+
+      state.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        serial: `شيك-${chk.checkNumber}`,
+        kind: 'withdraw',
+        source: 'bank',
+        accountId: chk.bankAccountId,
+        currency: chk.currency,
+        amount: chk.amount,
+        fiscalYear: chk.fiscalYear,
+        date: clearDate,
+        deptId: chk.deptId,
+        fatherCode: 'F-101',
+        fatherName: chk.beneficiary,
+        recipient: chk.beneficiary,
+        notes: `صرف شيك رقم ${chk.checkNumber} في ${clearDate}`,
+        orderSerial: 'شيك بدون إذن صرف'
+      });
+
+      addAuditLog('صرف شيك', `تم صرف الشيك ${chk.checkNumber} في ${clearDate} وخصم ${chk.amount} ${chk.currency}`);
+      showToast(`تم صرف الشيك ${chk.checkNumber} وخصمه من رصيد البنك`, 'success');
+    }
+
+    function renderBankTreasuryScreen() {
+      const canOperate = state.currentUser.role !== 'bishop';
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-xl font-extrabold">التعاملات البنكية مع خزينة الدير</h1>
+            <p class="text-xs" style="color: var(--text-muted)">نقل السيولة أو العملات من حساب بنكي إلى خزينة الدير كتحويل داخلي دون تضخيم الإيرادات أو المصروفات</p>
+          </div>
+
+          ${canOperate ? `
+            <form onsubmit="transferBankToTreasury(event)" class="surface-card p-4 sm:p-5 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">الحساب البنكي المصدر</label>
+                  <select id="bt-bank" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.bankAccounts.map(b => `<option value="${b.id}">${b.name} (${formatMoney(b.balance, b.symbol)})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">خزينة الدير المستلمة</label>
+                  <select id="bt-tr" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${state.treasuries.map(t => `<option value="${t.id}">${t.name} (${t.currency})</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">المبلغ المنقول</label>
+                  <input id="bt-amt" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">ملاحظات التحويل</label>
+                  <input id="bt-note" type="text" required placeholder="مثال: صرف شيك وإيداع نقدي بالخزينة" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+              </div>
+              <button type="submit" class="btn-game px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-sky-600">
+                تنفيذ التحويل إلى الخزينة
+              </button>
+            </form>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function transferBankToTreasury(e) {
+      e.preventDefault();
+      if (!canMutateYear(state.activeFiscalYear)) {
+        showToast('السنة المالية مغلقة', 'error');
+        return;
+      }
+      const bank = state.bankAccounts.find(b => b.id === document.getElementById('bt-bank').value);
+      const tr = state.treasuries.find(t => t.id === document.getElementById('bt-tr').value);
+      const amt = parseFloat(document.getElementById('bt-amt').value);
+      const note = document.getElementById('bt-note').value.trim();
+
+      bank.balance = Number(bank.balance) - amt;
+      tr.balance = Number(tr.balance) + amt;
+
+      addAuditLog('تحويل بنك إلى خزينة', `نقل ${amt} ${bank.currency} من ${bank.name} إلى ${tr.name}`);
+      showToast('تم نقل المبلغ من البنك إلى خزينة الدير بنجاح', 'success');
+    }
+
+    // =========================================================================
+    // 8. التسويات والمقاصات (شاشتان مستقلتان: بين الأقسام + بين الخزينة والأقسام)
+    // =========================================================================
+    function renderSettlementsScreen() {
+      const fathers = state.users.filter(u => u.role === 'father');
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-xl font-extrabold">التسويات والمقاصات (شاشتان مستقلتان)</h1>
+            <p class="text-xs" style="color: var(--text-muted)">تسوية المياه ومشغل الملابس بين الأقسام، وتسوية الكهرباء بين الخزينة والأقسام</p>
+          </div>
+
+          <!-- الشاشة الأولى: تسوية بين الأقسام -->
+          <form onsubmit="createDeptSettlement(event)" class="surface-card p-4 sm:p-5 space-y-4">
+            <h2 class="text-base font-extrabold text-blue-600">1. شاشة تسوية / مقاصة بين الأقسام</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">القسم المورد / المحصّل (مثال: المزارع أو المشغل)</label>
+                <select id="sd-credit-dept" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">القسم المستفيد / المصروف عليه</label>
+                <select id="sd-debit-dept" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">الأب المرتبط بالتوزيع</label>
+                <select id="sd-father" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${fathers.map(f => `<option value="${f.code}">${f.name} (${f.code})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">المبلغ (ج.م)</label>
+                <input id="sd-amt" type="number" step="0.01" min="0.01" required placeholder="مثال: 1000" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">بيان التسوية (مثال: توريد 1000 ج وتوزيعها على الآباء والأقسام)</label>
+              <input id="sd-title" type="text" required placeholder="مثال: محاسبة مياه الآبار أو مشغل الملابس" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+            </div>
+            <button type="submit" class="btn-game px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-blue-600">
+              اعتماد تسوية بين الأقسام وإصدار قيدها
+            </button>
+          </form>
+
+          <!-- الشاشة الثانية: تسوية بين الخزينة والأقسام -->
+          <form onsubmit="createTreasuryDeptSettlement(event)" class="surface-card p-4 sm:p-5 space-y-4">
+            <h2 class="text-base font-extrabold text-emerald-600">2. شاشة تسوية / مقاصة بين الخزينة والأقسام (مثل الكهرباء)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">القسم المحمّل بالتسوية</label>
+                <select id="st-dept" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">المبلغ (ج.م)</label>
+                <input id="st-amt" type="number" step="0.01" min="0.01" required placeholder="مثال: 3500" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">بيان التسوية</label>
+                <input id="st-title" type="text" required placeholder="مثال: سلفة / تسوية استهلاك كهرباء القسم" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+            </div>
+            <button type="submit" class="btn-game px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-green-600">
+              اعتماد تسوية الخزينة والقسم
+            </button>
+          </form>
+
+          <!-- سجل التسويات -->
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-extrabold">سجل التسويات والمقاصات المنفذة</h3>
+            ${state.settlements.map(s => `
+              <div class="surface-alt p-3.5 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-blue-600/15 text-blue-600">${s.scopeLabel}</span>
+                  <span class="text-xs font-bold">${s.date} | سنة ${s.fiscalYear} | الإجمالي: ${formatMoney(s.totalAmount, 'ج.م')}</span>
+                </div>
+                <div class="text-xs font-bold">${s.title}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  ${s.items.map(it => `
+                    <div class="p-2 rounded-lg surface-card flex items-center justify-between">
+                      <span>${it.targetName} ${it.fatherName ? `(${it.fatherName})` : ''} — ${it.note}</span>
+                      <b class="${it.side === 'credit' ? 'c-deposit' : 'c-withdraw'}">${it.side === 'credit' ? 'توريد +' : 'صرف -'}${formatMoney(it.amount, 'ج.م')}</b>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function createDeptSettlement(e) {
+      e.preventDefault();
+      if (!canMutateYear(state.activeFiscalYear)) {
+        showToast('السنة المالية مغلقة', 'error');
+        return;
+      }
+      const creditDeptId = document.getElementById('sd-credit-dept').value;
+      const debitDeptId = document.getElementById('sd-debit-dept').value;
+      const father = state.users.find(u => u.code === document.getElementById('sd-father').value);
+      const amt = parseFloat(document.getElementById('sd-amt').value);
+      const title = document.getElementById('sd-title').value.trim();
+
+      state.settlements.unshift({
+        id: 'set-' + Date.now(),
+        scope: 'between_departments',
+        scopeLabel: 'تسوية بين الأقسام',
+        fiscalYear: state.activeFiscalYear,
+        date: new Date().toISOString().slice(0, 10),
+        currency: 'EGP',
+        totalAmount: amt,
+        title,
+        items: [
+          { targetType: 'department', targetId: creditDeptId, targetName: getDeptName(creditDeptId), fatherCode: father.code, fatherName: father.name, side: 'credit', amount: amt, note: 'توريد للقسم الأساسي' },
+          { targetType: 'department', targetId: debitDeptId, targetName: getDeptName(debitDeptId), fatherCode: father.code, fatherName: father.name, side: 'debit', amount: amt, note: 'مصروف / تحميل على القسم' }
+        ]
+      });
+
+      // تسجيل حركتي التوريد والصرف لإثبات العملية في الكشوف
+      state.transactions.unshift(
+        {
+          id: 'tx-' + Date.now() + '-c',
+          serial: nextSerial('deposit', 'توريد'),
+          kind: 'deposit',
+          source: 'treasury',
+          accountId: 'tr-egp',
+          currency: 'EGP',
+          amount: amt,
+          fiscalYear: state.activeFiscalYear,
+          date: new Date().toISOString().slice(0, 10),
+          deptId: creditDeptId,
+          fatherCode: father.code,
+          fatherName: father.name,
+          recipient: getDeptName(creditDeptId),
+          notes: `تسوية: ${title}`,
+          orderSerial: 'تسوية'
+        },
+        {
+          id: 'tx-' + Date.now() + '-d',
+          serial: nextSerial('payment', 'صرف'),
+          kind: 'withdraw',
+          source: 'treasury',
+          accountId: 'tr-egp',
+          currency: 'EGP',
+          amount: amt,
+          fiscalYear: state.activeFiscalYear,
+          date: new Date().toISOString().slice(0, 10),
+          deptId: debitDeptId,
+          fatherCode: father.code,
+          fatherName: father.name,
+          recipient: father.name,
+          notes: `تسوية: ${title}`,
+          orderSerial: 'تسوية'
+        }
+      );
+
+      addAuditLog('تسوية بين الأقسام', `${title} بقيمة ${amt} ج.م`);
+      showToast('تم تسجيل التسوية بين الأقسام وإثبات حركاتها', 'success');
+    }
+
+    function createTreasuryDeptSettlement(e) {
+      e.preventDefault();
+      if (!canMutateYear(state.activeFiscalYear)) {
+        showToast('السنة المالية مغلقة', 'error');
+        return;
+      }
+      const deptId = document.getElementById('st-dept').value;
+      const amt = parseFloat(document.getElementById('st-amt').value);
+      const title = document.getElementById('st-title').value.trim();
+
+      state.settlements.unshift({
+        id: 'set-' + Date.now(),
+        scope: 'between_treasury_and_departments',
+        scopeLabel: 'تسوية بين الخزينة والأقسام',
+        fiscalYear: state.activeFiscalYear,
+        date: new Date().toISOString().slice(0, 10),
+        currency: 'EGP',
+        totalAmount: amt,
+        title,
+        items: [
+          { targetType: 'department', targetId: deptId, targetName: getDeptName(deptId), fatherCode: 'F-101', fatherName: 'مسئول القسم', side: 'debit', amount: amt, note: title }
+        ]
+      });
+
+      state.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        serial: nextSerial('payment', 'صرف'),
+        kind: 'withdraw',
+        source: 'treasury',
+        accountId: 'tr-egp',
+        currency: 'EGP',
+        amount: amt,
+        fiscalYear: state.activeFiscalYear,
+        date: new Date().toISOString().slice(0, 10),
+        deptId,
+        fatherCode: 'F-101',
+        fatherName: 'أبونا مرقس الأنبا توما',
+        recipient: getDeptName(deptId),
+        notes: `تسوية خزينة وقسم: ${title}`,
+        orderSerial: 'تسوية خزينة'
+      });
+
+      addAuditLog('تسوية خزينة وقسم', `${title} بقيمة ${amt} ج.م`);
+      showToast('تم تسجيل التسوية بين الخزينة والقسم', 'success');
+    }
+
+    // =========================================================================
+    // 9. شاشة أسماء الخزائن والعملات المستقلة
+    // =========================================================================
+    function renderTreasuriesScreen() {
+      const canOperate = state.currentUser.role !== 'bishop';
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-xl font-extrabold">شاشة أسماء الخزائن والعملات المستقلة</h1>
+            <p class="text-xs" style="color: var(--text-muted)">كل خزينة أو عملة مستقلة بذاتها دون تحويل عملات داخل الصرف، مع إمكانية إضافة عملة أو خزينة جديدة</p>
+          </div>
+
+          ${canOperate ? `
+            <form onsubmit="addTreasuryOrCurrency(event)" class="surface-card p-4 sm:p-5 space-y-4">
+              <h2 class="text-sm font-extrabold">إضافة خزينة / عملة جديدة</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">اسم الخزينة</label>
+                  <input id="tr-name" type="text" required placeholder="مثال: خزينة الفرنك أو الجنيه" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">رمز العملة</label>
+                  <input id="tr-curr" type="text" required placeholder="مثال: GBP أو CHF" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">اسم العملة</label>
+                  <input id="tr-clabel" type="text" required placeholder="مثال: جنيه إسترليني" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">الرمز المختصر</label>
+                  <input id="tr-sym" type="text" required placeholder="مثال: £" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">رصيد أول المدة</label>
+                  <input id="tr-open" type="number" step="0.01" value="0" required class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+              </div>
+              <button type="submit" class="btn-game px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-sky-600">
+                إضافة الخزينة والعملة
+              </button>
+            </form>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${state.treasuries.map(t => `
+              <div class="surface-card p-4 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-extrabold">${t.name}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded bg-sky-600/15 text-sky-600">${t.currency}</span>
+                </div>
+                <div class="text-xs" style="color: var(--text-muted)">العملة: ${t.currencyLabel} (${t.symbol})</div>
+                <div class="text-lg font-extrabold ${t.balance < 0 ? 'c-withdraw' : 'c-positive'}">الرصيد الحالي: ${formatMoney(t.balance, t.symbol)}</div>
+                <div class="text-xs" style="color: var(--text-muted)">رصيد أول المدة: ${formatMoney(t.openingBalance, t.symbol)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function addTreasuryOrCurrency(e) {
+      e.preventDefault();
+      const openBal = parseFloat(document.getElementById('tr-open').value || 0);
+      const curr = document.getElementById('tr-curr').value.trim().toUpperCase();
+      const newTr = {
+        id: 'tr-' + Date.now(),
+        name: document.getElementById('tr-name').value.trim(),
+        currency: curr,
+        currencyLabel: document.getElementById('tr-clabel').value.trim(),
+        symbol: document.getElementById('tr-sym').value.trim(),
+        openingBalance: openBal,
+        balance: openBal,
+        isForeign: curr !== 'EGP'
+      };
+      state.treasuries.push(newTr);
+      addAuditLog('إضافة خزينة/عملة', `إضافة ${newTr.name} (${newTr.currency})`);
+      showToast('تمت إضافة الخزينة والعملة وظهورها في لوحة المعلومات', 'success');
+    }
+
+    // =========================================================================
+    // 10. دفاتر التبرعات + التبرعات العينية وتأكيد بيعها كإيراد
+    // =========================================================================
+    function renderDonationBooksScreen() {
+      const fathers = state.users.filter(u => u.role === 'father');
+      const canOperate = state.currentUser.role !== 'bishop';
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-xl font-extrabold">دفاتر التبرعات والتبرعات العينية</h1>
+            <p class="text-xs" style="color: var(--text-muted)">تكويد الدفاتر المفتوحة ومحددة القيمة، متابعة التالف والملغى وفروق التسوية، وتأكيد بيع التبرعات العينية كإيراد</p>
+          </div>
+
+          ${canOperate ? `
+            <form onsubmit="addDonationBook(event)" class="surface-card p-4 sm:p-5 space-y-4">
+              <h2 class="text-sm font-extrabold">تكويد وتسليم دفتر تبرعات لأب</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">كود الدفتر</label>
+                  <input id="bk-code" type="text" required placeholder="مثال: BK-FIX-50" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">جهة التبرع</label>
+                  <input id="bk-entity" type="text" required placeholder="مثال: الكنائس / مكتب النذور" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">نوع الدفتر</label>
+                  <select id="bk-type" onchange="toggleBookDenom()" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    <option value="open">دفتر مفتوح</option>
+                    <option value="fixed">دفتر محدد القيمة</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">فئة الإيصال (10، 20، 50، 100...)</label>
+                  <input id="bk-denom" type="number" value="0" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">عدد الإيصالات (للمحدد)</label>
+                  <input id="bk-count" type="number" value="0" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold mb-1">الأب المستلم للدفتر</label>
+                  <select id="bk-father" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                    ${fathers.map(f => `<option value="${f.code}">${f.name} (${f.code})</option>`).join('')}
+                  </select>
+                </div>
+                <div class="sm:col-span-3 flex items-end">
+                  <button type="submit" class="btn-game px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-blue-600">تكويد وتسليم الدفتر</button>
+                </div>
+              </div>
+            </form>
+          ` : ''}
+
+          <!-- جدول الدفاتر -->
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">متابعة الدفاتر (المستلم، المردود، المتبقي، التالف/الملغى، والفروق)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                    <th class="py-2 px-2">الدفتر</th>
+                    <th class="py-2 px-2">الجهة</th>
+                    <th class="py-2 px-2">الأب</th>
+                    <th class="py-2 px-2">النوع / الفئة</th>
+                    <th class="py-2 px-2">المقطوع / التالف</th>
+                    <th class="py-2 px-2">المحصّل</th>
+                    <th class="py-2 px-2">المورّد للخزينة</th>
+                    <th class="py-2 px-2">المتبقي / فرق</th>
+                    <th class="py-2 px-2 no-print">مراجعة وتوريد</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.donationBooks.map(bk => {
+                    const remainingReceipts = bk.bookType === 'fixed' ? Math.max(0, bk.totalReceipts - bk.usedReceipts - bk.spoiledReceipts) : '-';
+                    const remAmount = Number(bk.collectedAmount) - Number(bk.depositedAmount);
+                    return `
+                      <tr class="border-b" style="border-color: var(--border-subtle)">
+                        <td class="py-2 px-2 font-bold">${bk.code}</td>
+                        <td class="py-2 px-2">${bk.entityName}</td>
+                        <td class="py-2 px-2">${bk.fatherName}</td>
+                        <td class="py-2 px-2">${bk.bookType === 'open' ? 'مفتوح' : `محدد (${bk.denomination} ج × ${bk.totalReceipts})`}</td>
+                        <td class="py-2 px-2">${bk.bookType === 'fixed' ? `مقطوع: ${bk.usedReceipts} | تالف: ${bk.spoiledReceipts} | متبقي: ${remainingReceipts}` : '-'}</td>
+                        <td class="py-2 px-2 font-bold c-positive">${formatMoney(bk.collectedAmount, 'ج.م')}</td>
+                        <td class="py-2 px-2 font-bold c-deposit">${formatMoney(bk.depositedAmount, 'ج.م')}</td>
+                        <td class="py-2 px-2 font-bold ${remAmount > 0 ? 'c-withdraw' : 'c-positive'}">
+                          ${formatMoney(remAmount, 'ج.م')} ${bk.varianceAmount ? `(فرق تسوية: ${bk.varianceAmount})` : ''}
+                        </td>
+                        <td class="py-2 px-2 no-print">
+                          ${canOperate ? `<button onclick="openBookAuditModal('${bk.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-green-600 text-white">مراجعة / توريد</button>` : '-'}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- التبرعات العينية -->
+          <div class="surface-card p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-extrabold">التبرعات العينية (بيان عيني خارج الرصيد النقدي حتى تأكيد البيع)</h2>
+            ${canOperate ? `
+              <form onsubmit="addInKindDonation(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 surface-alt p-3.5">
+                <input id="ik-item" type="text" required placeholder="الصنف العيني (مثال: زيت أو عسل)" class="px-3 py-2 rounded-xl surface-card text-xs font-bold" />
+                <input id="ik-qty" type="text" required placeholder="الكمية (مثال: 10 عبوات)" class="px-3 py-2 rounded-xl surface-card text-xs font-bold" />
+                <input id="ik-notes" type="text" placeholder="ملاحظات الدفتر والأب" class="px-3 py-2 rounded-xl surface-card text-xs font-bold" />
+                <button type="submit" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-sky-600">+ تسجيل قيد عيني</button>
+              </form>
+            ` : ''}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${state.inKindDonations.map(ik => `
+                <div class="surface-alt p-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div class="space-y-0.5">
+                    <div class="text-xs font-extrabold">${ik.itemName} — <span style="color: var(--text-muted)">${ik.quantity}</span></div>
+                    <div class="text-[11px]" style="color: var(--text-muted)">الأب: ${ik.fatherName} | ${ik.notes || ''}</div>
+                  </div>
+                  ${ik.sold
+                    ? `<span class="text-xs font-extrabold c-deposit">تم البيع (${formatMoney(ik.salePrice, getCurrencySymbol(ik.saleCurrency))}) — مضاف للإيرادات</span>`
+                    : (canOperate ? `<button onclick="openSellInKindModal('${ik.id}')" class="btn-game px-3 py-1.5 rounded-lg text-xs font-extrabold text-white bg-green-600">تأكيد البيع</button>` : `<span class="text-xs font-bold c-positive">قيد عيني غير مباع</span>`)
+                  }
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleBookDenom() {}
+
+    function addDonationBook(e) {
+      e.preventDefault();
+      const type = document.getElementById('bk-type').value;
+      const father = state.users.find(u => u.code === document.getElementById('bk-father').value);
+      const bk = {
+        id: 'bk-' + Date.now(),
+        code: document.getElementById('bk-code').value.trim(),
+        entityName: document.getElementById('bk-entity').value.trim(),
+        bookType: type,
+        denomination: type === 'fixed' ? parseFloat(document.getElementById('bk-denom').value || 0) : 0,
+        totalReceipts: type === 'fixed' ? parseInt(document.getElementById('bk-count').value || 0, 10) : 0,
+        usedReceipts: 0,
+        spoiledReceipts: 0,
+        spoiledReason: '',
+        fatherCode: father.code,
+        fatherName: father.name,
+        collectedAmount: 0,
+        depositedAmount: 0,
+        varianceAmount: 0,
+        currency: 'EGP',
+        status: 'نشط'
+      };
+      state.donationBooks.unshift(bk);
+      addAuditLog('تكويد دفتر تبرعات', `تسليم دفتر ${bk.code} لـ ${father.name}`);
+      showToast('تم تكويد وتسليم الدفتر بنجاح', 'success');
+    }
+
+    function openBookAuditModal(bkId) {
+      const bk = state.donationBooks.find(b => b.id === bkId);
+      if (!bk) return;
+      state.modal = {
+        type: 'book_audit',
+        html: `
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold">مراجعة وتوريد دفتر ${bk.code} (${bk.fatherName})</h3>
+            ${bk.bookType === 'fixed' ? `
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-bold mb-1">عدد الإيصالات المقطوعة</label>
+                  <input id="aud-used" type="number" value="${bk.usedReceipts}" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">إيصالات تالفة / ملغاة</label>
+                  <input id="aud-spoiled" type="number" value="${bk.spoiledReceipts}" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">سبب التلف / الإلغاء</label>
+                <input id="aud-reason" type="text" value="${bk.spoiledReason || ''}" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+            ` : `
+              <div>
+                <label class="block text-xs font-bold mb-1">المبلغ المحصّل في الدفتر المفتوح</label>
+                <input id="aud-collected" type="number" step="0.01" value="${bk.collectedAmount}" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+            `}
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold mb-1">مبلغ التوريد للخزينة الآن</label>
+                <input id="aud-deposit" type="number" step="0.01" value="0" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">فرق التسوية (إن وُجد)</label>
+                <input id="aud-var" type="number" step="0.01" value="${bk.varianceAmount || 0}" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+            </div>
+            <button onclick="saveBookAudit('${bk.id}')" class="btn-game w-full py-2.5 rounded-xl text-xs font-extrabold text-white bg-green-600">حفظ المراجعة وتوريد الخزينة</button>
+          </div>
+        `
+      };
+      render();
+    }
+
+    function saveBookAudit(bkId) {
+      const bk = state.donationBooks.find(b => b.id === bkId);
+      if (!bk) return;
+      if (bk.bookType === 'fixed') {
+        bk.usedReceipts = parseInt(document.getElementById('aud-used').value || 0, 10);
+        bk.spoiledReceipts = parseInt(document.getElementById('aud-spoiled').value || 0, 10);
+        bk.spoiledReason = document.getElementById('aud-reason').value.trim();
+        bk.collectedAmount = bk.usedReceipts * bk.denomination;
+      } else {
+        bk.collectedAmount = parseFloat(document.getElementById('aud-collected').value || 0);
+      }
+      const depNow = parseFloat(document.getElementById('aud-deposit').value || 0);
+      bk.varianceAmount = parseFloat(document.getElementById('aud-var').value || 0);
+      bk.depositedAmount = Number(bk.depositedAmount) + depNow;
+
+      if (depNow > 0) {
+        const tr = state.treasuries.find(t => t.currency === bk.currency) || state.treasuries[0];
+        tr.balance = Number(tr.balance) + depNow;
+        const serial = nextSerial('deposit', 'توريد');
+        state.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          serial,
+          kind: 'deposit',
+          source: 'treasury',
+          accountId: tr.id,
+          currency: tr.currency,
+          amount: depNow,
+          fiscalYear: state.activeFiscalYear,
+          date: new Date().toISOString().slice(0, 10),
+          deptId: 'dept-books-nuzoor',
+          fatherCode: bk.fatherCode,
+          fatherName: bk.fatherName,
+          recipient: tr.name,
+          notes: `توريد من دفتر تبرعات ${bk.code} (${bk.entityName})`,
+          orderSerial: '-'
+        });
+      }
+
+      addAuditLog('مراجعة وتوريد دفتر', `دفتر ${bk.code} — توريد ${depNow} ${bk.currency}`);
+      state.modal = null;
+      showToast('تم حفظ مراجعة الدفتر وتوريد المبلغ للخزينة', 'success');
+    }
+
+    function addInKindDonation(e) {
+      e.preventDefault();
+      const father = state.currentUser.role === 'father' ? state.currentUser : state.users.find(u => u.code === 'F-101');
+      state.inKindDonations.unshift({
+        id: 'ik-' + Date.now(),
+        bookCode: 'BK-OPEN-01',
+        fatherCode: father.code,
+        fatherName: father.name,
+        fiscalYear: state.activeFiscalYear,
+        date: new Date().toISOString().slice(0, 10),
+        itemName: document.getElementById('ik-item').value.trim(),
+        quantity: document.getElementById('ik-qty').value.trim(),
+        notes: document.getElementById('ik-notes').value.trim(),
+        sold: false,
+        salePrice: 0,
+        saleCurrency: 'EGP',
+        soldDate: ''
+      });
+      addAuditLog('قيد تبرع عيني', `تسجيل ${document.getElementById('ik-item').value.trim()} دون تأثير نقدي`);
+      showToast('تم تسجيل التبرع العيني كبيان مستقل خارج الرصيد النقدي', 'success');
+    }
+
+    function openSellInKindModal(ikId) {
+      const ik = state.inKindDonations.find(x => x.id === ikId);
+      if (!ik) return;
+      state.modal = {
+        type: 'sell_ik',
+        html: `
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold">تأكيد بيع تبرع عيني: ${ik.itemName}</h3>
+            <div>
+              <label class="block text-xs font-bold mb-1">قيمة البيع (تضاف إلى الإيرادات والخزينة)</label>
+              <input id="ik-sale-price" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">الخزينة المستلمة</label>
+              <select id="ik-sale-tr" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                ${state.treasuries.map(t => `<option value="${t.id}">${t.name} (${t.currency})</option>`).join('')}
+              </select>
+            </div>
+            <button onclick="confirmSellInKind('${ik.id}')" class="btn-game w-full py-2.5 rounded-xl text-xs font-extrabold text-white bg-green-600">تأكيد البيع وإضافة للإيرادات</button>
+          </div>
+        `
+      };
+      render();
+    }
+
+    function confirmSellInKind(ikId) {
+      const ik = state.inKindDonations.find(x => x.id === ikId);
+      if (!ik || ik.sold) return;
+      const price = parseFloat(document.getElementById('ik-sale-price').value);
+      const tr = state.treasuries.find(t => t.id === document.getElementById('ik-sale-tr').value);
+      const today = new Date().toISOString().slice(0, 10);
+
+      ik.sold = true;
+      ik.salePrice = price;
+      ik.saleCurrency = tr.currency;
+      ik.soldDate = today;
+
+      tr.balance = Number(tr.balance) + price;
+      const serial = nextSerial('deposit', 'توريد');
+      state.transactions.unshift({
+        id: 'tx-' + Date.now(),
+        serial,
+        kind: 'deposit',
+        source: 'treasury',
+        accountId: tr.id,
+        currency: tr.currency,
+        amount: price,
+        fiscalYear: state.activeFiscalYear,
+        date: today,
+        deptId: 'dept-boxes',
+        fatherCode: ik.fatherCode,
+        fatherName: ik.fatherName,
+        recipient: tr.name,
+        notes: `إيراد بيع تبرع عيني: ${ik.itemName} (${ik.quantity})`,
+        orderSerial: '-'
+      });
+
+      addAuditLog('بيع تبرع عيني', `بيع ${ik.itemName} بقيمة ${formatMoney(price, tr.symbol)} وإضافته للإيرادات`);
+      state.modal = null;
+      showToast('تم تأكيد بيع التبرع العيني وإضافة قيمته للإيرادات', 'success');
+    }
+
+    // =========================================================================
+    // 11. بوابة الأب / مستخدم الاطلاع (يرى حركاته الخاصة فقط + دفاتره إن وُجدت)
+    // =========================================================================
+    function renderFatherPortal() {
+      const fatherCode = state.currentUser.code;
+      const myTx = state.transactions.filter(t => t.fatherCode === fatherCode);
+      const myBooks = state.donationBooks.filter(b => b.fatherCode === fatherCode);
+      const myInKind = state.inKindDonations.filter(i => i.fatherCode === fatherCode);
+
+      return `
+        <div class="space-y-5">
+          <div>
+            <h1 class="text-xl font-extrabold">حساب ${state.currentUser.name} (${fatherCode})</h1>
+            <p class="text-xs" style="color: var(--text-muted)">عرض حركاتك الخاصة فقط في الأقسام${myBooks.length ? ' + دفاتر التبرعات الخاصة بك' : ''}</p>
+          </div>
+
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">حركاتي الخاصة في الأقسام</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                    <th class="py-2 px-2">التاريخ</th>
+                    <th class="py-2 px-2">السنة</th>
+                    <th class="py-2 px-2">القسم</th>
+                    <th class="py-2 px-2">المستند</th>
+                    <th class="py-2 px-2">المبلغ</th>
+                    <th class="py-2 px-2">البيان</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${myTx.length ? myTx.map(t => `
+                    <tr class="border-b" style="border-color: var(--border-subtle)">
+                      <td class="py-2 px-2">${t.date}</td>
+                      <td class="py-2 px-2">${t.fiscalYear}</td>
+                      <td class="py-2 px-2">${getDeptName(t.deptId)}</td>
+                      <td class="py-2 px-2 font-bold">${t.serial}</td>
+                      <td class="py-2 px-2 font-extrabold ${t.kind === 'deposit' ? 'c-deposit' : 'c-withdraw'}">${formatMoney(t.amount, getCurrencySymbol(t.currency))}</td>
+                      <td class="py-2 px-2">${t.notes}</td>
+                    </tr>
+                  `).join('') : `<tr><td colspan="6" class="py-5 text-center" style="color: var(--text-muted)">لا توجد حركات مسجلة باسمك حالياً</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${myBooks.length ? `
+            <div class="surface-card p-4 sm:p-5 space-y-3">
+              <h2 class="text-sm font-extrabold">دفاتر التبرعات التي معي</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${myBooks.map(b => `
+                  <div class="surface-alt p-4 space-y-1">
+                    <div class="font-extrabold text-sm">${b.code} — ${b.entityName}</div>
+                    <div class="text-xs">المحصّل: <b class="c-positive">${formatMoney(b.collectedAmount, 'ج.م')}</b> | المورّد: <b class="c-deposit">${formatMoney(b.depositedAmount, 'ج.م')}</b></div>
+                    <div class="text-xs c-withdraw font-bold">المتبقي عليك: ${formatMoney(b.collectedAmount - b.depositedAmount, 'ج.م')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${myInKind.length ? `
+            <div class="surface-card p-4 sm:p-5 space-y-2">
+              <h2 class="text-sm font-extrabold">تبرعاتي العينية</h2>
+              ${myInKind.map(i => `<div class="surface-alt p-3 text-xs font-bold">${i.itemName} (${i.quantity}) — ${i.sold ? `تم البيع (${i.salePrice} ج.م)` : 'لم يُباع بعد'}</div>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. التقارير والميزانية العمومية (طباعة A4 + PDF + Excel + نسخ احتياطي)
+    // =========================================================================
+    function renderReportsScreen() {
+      const fathers = state.users.filter(u => u.role === 'father');
+      const isFatherScoped = state.reportType.includes('father');
+
+      const rows = state.transactions.filter(t => {
+        if (state.reportType === 'dept_year' || state.reportType === 'father_all_depts_year') {
+          if (t.fiscalYear !== state.reportYear) return false;
+        }
+        if (state.reportType === 'dept_all_years' || state.reportType === 'dept_year') {
+          return t.deptId === state.reportDeptId;
+        }
+        if (state.reportType === 'father_all_depts_all_years' || state.reportType === 'father_all_depts_year') {
+          return t.fatherCode === state.reportFatherId;
+        }
+        return true;
+      });
+
+      let runningNet = 0;
+
+      // الميزانية العمومية: الجنيه المصري وحده، وكل عملة أخرى في جدول مستقل بعملتها
+      const currenciesInBalance = [...new Set([
+        ...state.treasuries.map(t => t.currency),
+        ...state.bankAccounts.map(b => b.currency)
+      ])];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+            <div>
+              <h1 class="text-xl font-extrabold">التقارير والميزانية العمومية (طباعة A4)</h1>
+              <p class="text-xs" style="color: var(--text-muted)">تقارير الأقسام والآباء والخزينة والميزانية العمومية حسب كل عملة، مع الطباعة والتصدير</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="window.print()" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-blue-600 flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                طباعة / تصدير PDF (A4)
+              </button>
+              <button onclick="exportReportToExcel()" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-green-600 flex items-center gap-1.5">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                تصدير Excel (CSV)
+              </button>
+            </div>
+          </div>
+
+          <!-- أدوات اختيار التقرير -->
+          <div class="surface-card p-4 space-y-3 no-print">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">نوع التقرير</label>
+                <select onchange="state.reportType = this.value; render();" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  <option value="dept_all_years" ${state.reportType === 'dept_all_years' ? 'selected' : ''}>حساب قسم — كل السنوات</option>
+                  <option value="dept_year" ${state.reportType === 'dept_year' ? 'selected' : ''}>حساب قسم — سنة محددة</option>
+                  <option value="father_all_depts_all_years" ${state.reportType === 'father_all_depts_all_years' ? 'selected' : ''}>حساب أب لكل الأقسام — كل السنوات</option>
+                  <option value="father_all_depts_year" ${state.reportType === 'father_all_depts_year' ? 'selected' : ''}>حساب أب لكل الأقسام — سنة محددة</option>
+                  <option value="treasury_all" ${state.reportType === 'treasury_all' ? 'selected' : ''}>تقرير عام مفصل للخزينة (كل السنوات / السنة)</option>
+                  <option value="balance_sheet" ${state.reportType === 'balance_sheet' ? 'selected' : ''}>الميزانية العمومية (كل عملة مستقلة)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1">القسم</label>
+                <select onchange="state.reportDeptId = this.value; render();" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.departments.map(d => `<option value="${d.id}" ${state.reportDeptId === d.id ? 'selected' : ''}>${d.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1">الأب</label>
+                <select onchange="state.reportFatherId = this.value; render();" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${fathers.map(f => `<option value="${f.code}" ${state.reportFatherId === f.code ? 'selected' : ''}>${f.name} (${f.code})</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold mb-1">السنة المالية</label>
+                <select onchange="state.reportYear = this.value; render();" class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  ${state.fiscalYears.map(y => `<option value="${y.id}" ${state.reportYear === y.id ? 'selected' : ''}>${y.id}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          ${state.reportType === 'balance_sheet' ? `
+            <!-- الميزانية العمومية: الجنيه المصري وحده، وكل عملة أخرى في قسم مستقل بعملتها -->
+            <div class="space-y-4 print-only-sheet print-a4">
+              <div class="surface-card p-5 space-y-4">
+                <h2 class="text-lg font-extrabold border-b pb-2" style="border-color: var(--border-subtle)">
+                  الميزانية العمومية — ${state.settings.monasteryName} (سنة ${state.reportYear})
+                </h2>
+
+                ${currenciesInBalance.map(curr => {
+                  const sym = getCurrencySymbol(curr);
+                  const currTx = state.transactions.filter(t => t.currency === curr && t.fiscalYear === state.reportYear);
+
+                  const sumByTypes = (types, kind) => currTx
+                    .filter(t => t.kind === kind && types.includes(state.departments.find(d => d.id === t.deptId)?.type))
+                    .reduce((acc, x) => acc + Number(x.amount), 0);
+
+                  const revBoxes = sumByTypes(['revenue'], 'deposit');
+                  const revProfitable = sumByTypes(['profitable_production'], 'deposit');
+                  const totalRev = revBoxes + revProfitable;
+
+                  const expNonProfitable = sumByTypes(['non_profitable_production'], 'withdraw');
+                  const expService = sumByTypes(['service'], 'withdraw');
+                  const expGeneralPeriodic = sumByTypes(['general_periodic', 'profitable_production', 'revenue'], 'withdraw') + sumByTypes(['general_periodic', 'profitable_production', 'revenue'], 'periodic');
+                  const totalExp = expNonProfitable + expService + expGeneralPeriodic;
+
+                  const net = totalRev - totalExp;
+
+                  return `
+                    <div class="surface-alt p-4 space-y-3">
+                      <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border-subtle)">
+                        <span class="text-base font-extrabold">ميزانية عملة: ${curr} (${sym})</span>
+                        <span class="text-xs font-bold" style="color: var(--text-muted)">عرض مستقل بعملة ${curr}</span>
+                      </div>
+
+                      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl surface-card space-y-2">
+                          <div class="font-extrabold c-deposit border-b pb-1">الإيرادات</div>
+                          <div class="flex justify-between"><span>أقسام الإيرادات (الصناديق والدفاتر):</span><b class="c-deposit">${formatMoney(revBoxes, sym)}</b></div>
+                          <div class="flex justify-between"><span>إيراد أقسام الإنتاج الرابحة:</span><b class="c-deposit">${formatMoney(revProfitable, sym)}</b></div>
+                          <div class="flex justify-between border-t pt-1.5 font-extrabold"><span>إجمالي الإيرادات:</span><span class="c-deposit">${formatMoney(totalRev, sym)}</span></div>
+                        </div>
+
+                        <div class="p-3 rounded-xl surface-card space-y-2">
+                          <div class="font-extrabold c-withdraw border-b pb-1">المصروفات</div>
+                          <div class="flex justify-between"><span>أقسام الإنتاج غير الرابحة:</span><b class="c-withdraw">${formatMoney(expNonProfitable, sym)}</b></div>
+                          <div class="flex justify-between"><span>الأقسام الخدمية:</span><b class="c-withdraw">${formatMoney(expService, sym)}</b></div>
+                          <div class="flex justify-between"><span>المصروفات العمومية والدورية:</span><b class="c-withdraw">${formatMoney(expGeneralPeriodic, sym)}</b></div>
+                          <div class="flex justify-between border-t pt-1.5 font-extrabold"><span>إجمالي المصروفات:</span><span class="c-withdraw">${formatMoney(totalExp, sym)}</span></div>
+                        </div>
+                      </div>
+
+                      <div class="p-3 rounded-xl surface-card flex items-center justify-between font-extrabold text-sm">
+                        <span>الصافي النهائي (${curr}):</span>
+                        <span class="${net < 0 ? 'c-withdraw' : 'c-positive'}">${formatMoney(net, sym)}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : `
+            <!-- جدول التقرير المفصل -->
+            <div class="surface-card p-4 sm:p-5 space-y-3 print-only-sheet print-a4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2" style="border-color: var(--border-subtle)">
+                <div>
+                  <h2 class="text-base font-extrabold">
+                    ${isFatherScoped ? `كشف حساب الأب: ${fathers.find(f => f.code === state.reportFatherId)?.name || state.reportFatherId}` :
+                      (state.reportType === 'treasury_all' ? 'تقرير عام مفصل للخزينة' : `كشف حساب قسم: ${getDeptName(state.reportDeptId)}`)}
+                  </h2>
+                  <p class="text-xs" style="color: var(--text-muted)">${state.settings.monasteryName} — ${state.reportType.includes('year') && !state.reportType.includes('all_years') ? `سنة ${state.reportYear}` : 'كل السنوات'}</p>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                  <thead>
+                    <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                      <th class="py-2 px-2">التاريخ</th>
+                      <th class="py-2 px-2">إذن الصرف</th>
+                      <th class="py-2 px-2">إيصال التوريد</th>
+                      <th class="py-2 px-2">إيصال السحب</th>
+                      <th class="py-2 px-2">المستلم</th>
+                      <th class="py-2 px-2">التوريد والصرف</th>
+                      <th class="py-2 px-2">الصافي النهائي</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map(r => {
+                      const isIn = r.kind === 'deposit';
+                      runningNet += isIn ? Number(r.amount) : -Number(r.amount);
+                      return `
+                        <tr class="border-b" style="border-color: var(--border-subtle)">
+                          <td class="py-2 px-2">${r.date}</td>
+                          <td class="py-2 px-2">${r.orderSerial || '-'}</td>
+                          <td class="py-2 px-2 c-deposit font-bold">${isIn ? r.serial : '-'}</td>
+                          <td class="py-2 px-2 c-withdraw font-bold">${!isIn ? r.serial : '-'}</td>
+                          <td class="py-2 px-2">${r.recipient || r.fatherName}</td>
+                          <td class="py-2 px-2 font-extrabold ${isIn ? 'c-deposit' : 'c-withdraw'}">${isIn ? '+' : '-'}${formatMoney(r.amount, getCurrencySymbol(r.currency))}</td>
+                          <td class="py-2 px-2 font-extrabold ${runningNet < 0 ? 'c-withdraw' : 'c-positive'}">${formatMoney(runningNet, 'ج.م')}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function exportReportToExcel() {
+      const headers = ['المسلسل', 'التاريخ', 'السنة المالية', 'النوع', 'القسم', 'الأب/المستلم', 'العملة', 'المبلغ', 'البيان'];
+      const lines = [headers.join(',')];
+      state.transactions.forEach(t => {
+        lines.push([
+          t.serial,
+          t.date,
+          t.fiscalYear,
+          t.kind,
+          `"${getDeptName(t.deptId)}"`,
+          `"${t.fatherName || t.recipient}"`,
+          t.currency,
+          t.kind === 'deposit' ? t.amount : -t.amount,
+          `"${(t.notes || '').replace(/"/g, '""')}"`
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monastery-accounting-${state.activeFiscalYear}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير البيانات إلى ملف Excel (CSV)', 'success');
+    }
+
+    // =========================================================================
+    // 13. السنوات المالية، الأقسام، الآباء، أرقام بداية المسلسلات، النسخ الاحتياطي
+    // =========================================================================
+    function renderFiscalAndAdminScreen() {
+      const isFinancier = state.currentUser.role === 'financier';
+      const canEditData = state.currentUser.role !== 'bishop';
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-xl font-extrabold">السنوات المالية، الأقسام، الآباء، المسلسلات، والنسخ الاحتياطي</h1>
+            <p class="text-xs" style="color: var(--text-muted)">السنة المالية تبدأ شهر 12 وتنتهي شهر 11 وتسمى باسم السنة المنتهية (مثال: 12/2025 إلى 11/2026 = 2026)</p>
+          </div>
+
+          <!-- السنوات المالية وإغلاقها وفتحها (للوكيل المالي فقط) -->
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">السنوات المالية وحالة الإغلاق</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${state.fiscalYears.map(fy => `
+                <div class="surface-alt p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm">سنة ${fy.id}</span>
+                    <span class="text-xs px-2 py-0.5 rounded font-bold ${fy.status === 'closed' ? 'bg-red-600 text-white' : 'bg-green-600 text-white'}">
+                      ${fy.status === 'closed' ? 'مغلقة / مقفلة' : 'مفتوحة'}
+                    </span>
+                  </div>
+                  <div class="text-xs" style="color: var(--text-muted)">${fy.label}</div>
+                  ${isFinancier ? `
+                    <button onclick="toggleFiscalYearLock('${fy.id}')" class="btn-game w-full py-1.5 rounded-lg text-xs font-bold ${fy.status === 'closed' ? 'bg-blue-600 text-white' : 'bg-red-600 text-white'}">
+                      ${fy.status === 'closed' ? 'فتح السنة المالية للتعديل (الوكيل المالي)' : 'إغلاق السنة المالية'}
+                    </button>
+                  ` : `<div class="text-[11px]" style="color: var(--text-muted)">إغلاق وفتح السنوات من صلاحية الوكيل المالي</div>`}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- أرقام بداية المسلسلات الثلاثة (صلاحية الوكيل المالي) -->
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">أرقام بداية المسلسلات الثلاثة (إعدادات الوكيل المالي)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">بداية مسلسل إذن الصرف</label>
+                <input id="ser-order" type="number" value="${state.settings.serialStarts.order}" ${!isFinancier ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">بداية مسلسل إيصال الصرف</label>
+                <input id="ser-payment" type="number" value="${state.settings.serialStarts.payment}" ${!isFinancier ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">بداية مسلسل إيصال التوريد</label>
+                <input id="ser-deposit" type="number" value="${state.settings.serialStarts.deposit}" ${!isFinancier ? 'disabled' : ''} class="w-full px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+              </div>
+            </div>
+            ${isFinancier ? `
+              <button onclick="saveSerialStarts()" class="btn-game px-5 py-2 rounded-xl text-xs font-extrabold text-white bg-blue-600">حفظ أرقام بداية المسلسلات</button>
+            ` : `<div class="text-xs" style="color: var(--text-muted)">تعديل أرقام بداية المسلسلات متاح للوكيل المالي فقط</div>`}
+          </div>
+
+          <!-- إضافة قسم جديد -->
+          ${canEditData ? `
+            <form onsubmit="addDepartment(event)" class="surface-card p-4 sm:p-5 space-y-3">
+              <h2 class="text-sm font-extrabold">إضافة قسم جديد وتصنيفه</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="dept-name" type="text" required placeholder="اسم القسم الجديد" class="px-3 py-2 rounded-xl surface-alt text-xs font-bold" />
+                <select id="dept-type" class="px-3 py-2 rounded-xl surface-alt text-xs font-bold">
+                  <option value="revenue" data-label="قسم إيرادات">قسم إيرادات</option>
+                  <option value="profitable_production" data-label="إنتاج رابح">إنتاج رابح</option>
+                  <option value="non_profitable_production" data-label="إنتاج غير رابح">إنتاج غير رابح</option>
+                  <option value="service" data-label="قسم خدمات">قسم خدمات</option>
+                  <option value="general_periodic" data-label="مصروفات عمومية ودورية">مصروفات عمومية ودورية</option>
+                </select>
+                <button type="submit" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-green-600">+ إضافة القسم</button>
+              </div>
+            </form>
+          ` : ''}
+
+          <!-- تعديل أكواد وأرقام سرية المستخدمين والآباء وصلاحيات التعديل/الحذف -->
+          ${isFinancier ? `
+            <div class="surface-card p-4 sm:p-5 space-y-3">
+              <h2 class="text-sm font-extrabold">إدارة المستخدمين والآباء والأكواد والأرقام السرية والصلاحيات</h2>
+              <div class="overflow-x-auto max-h-80">
+                <table class="w-full text-xs text-right border-collapse">
+                  <thead>
+                    <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted)">
+                      <th class="py-2 px-2">الاسم</th>
+                      <th class="py-2 px-2">الدور</th>
+                      <th class="py-2 px-2">الكود</th>
+                      <th class="py-2 px-2">الرقم السري</th>
+                      <th class="py-2 px-2">تعديل/حذف</th>
+                      <th class="py-2 px-2">حفظ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${state.users.slice(0, 12).map(u => `
+                      <tr class="border-b" style="border-color: var(--border-subtle)">
+                        <td class="py-1.5 px-2 font-bold">${u.name}</td>
+                        <td class="py-1.5 px-2">${u.roleLabel}</td>
+                        <td class="py-1.5 px-2"><input id="uc-${u.id}" type="text" value="${u.code}" class="w-24 px-2 py-1 rounded surface-alt font-bold" /></td>
+                        <td class="py-1.5 px-2"><input id="up-${u.id}" type="text" value="${u.pin}" class="w-20 px-2 py-1 rounded surface-alt font-bold" /></td>
+                        <td class="py-1.5 px-2"><input id="ud-${u.id}" type="checkbox" ${u.canEditDelete ? 'checked' : ''} /></td>
+                        <td class="py-1.5 px-2"><button onclick="updateUserCreds('${u.id}')" class="px-2.5 py-1 rounded bg-blue-600 text-white font-bold">حفظ</button></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- النسخ الاحتياطي والاستعادة وإعدادات Firebase -->
+          <div class="surface-card p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-extrabold">النسخ الاحتياطي والاستعادة وتجهيز Firebase</h2>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadBackup()" class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-blue-600">تحميل نسخة احتياطية (JSON)</button>
+              <label class="btn-game px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-green-600 cursor-pointer">
+                استعادة نسخة احتياطية
+                <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
+              </label>
+            </div>
+            <div class="surface-alt p-3 space-y-1.5">
+              <div class="text-xs font-extrabold">إعدادات اتصال Firebase الجاهزة للرفع:</div>
+              <pre dir="ltr" class="text-[11px] overflow-x-auto p-2 rounded bg-slate-900 text-sky-200">${state.settings.firebaseConfigSnippet}</pre>
+            </div>
+          </div>
+
+          <!-- سجل التدقيق -->
+          <div class="surface-card p-4 sm:p-5 space-y-2">
+            <h2 class="text-sm font-extrabold">سجل التدقيق (التعديلات والحذف والعمليات)</h2>
+            <div class="space-y-1.5 max-h-56 overflow-y-auto">
+              ${state.auditLogs.map(l => `
+                <div class="surface-alt px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
+                  <span><b>${l.action}:</b> ${l.detail}</span>
+                  <span style="color: var(--text-muted)">${l.actor} | ${l.time}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFiscalYearLock(yrId) {
+      const fy = state.fiscalYears.find(y => y.id === yrId);
+      if (!fy) return;
+      fy.status = fy.status === 'closed' ? 'open' : 'closed';
+      addAuditLog(fy.status === 'closed' ? 'إغلاق سنة مالية' : 'فتح سنة مالية', `السنة ${fy.id} أصبحت ${fy.status === 'closed' ? 'مغلقة' : 'مفتوحة'}`);
+      showToast(`تم تحديث حالة السنة المالية ${fy.id}`, 'success');
+    }
+
+    function saveSerialStarts() {
+      state.settings.serialStarts.order = parseInt(document.getElementById('ser-order').value || 1, 10);
+      state.settings.serialStarts.payment = parseInt(document.getElementById('ser-payment').value || 1, 10);
+      state.settings.serialStarts.deposit = parseInt(document.getElementById('ser-deposit').value || 1, 10);
+      addAuditLog('تعديل بداية المسلسلات', JSON.stringify(state.settings.serialStarts));
+      showToast('تم حفظ أرقام بداية المسلسلات الثلاثة', 'success');
+    }
+
+    function addDepartment(e) {
+      e.preventDefault();
+      const sel = document.getElementById('dept-type');
+      const opt = sel.options[sel.selectedIndex];
+      const d = {
+        id: 'dept-' + Date.now(),
+        name: document.getElementById('dept-name').value.trim(),
+        type: sel.value,
+        typeLabel: opt.getAttribute('data-label'),
+        closingStatus: { '2026': 'مفتوح' }
+      };
+      state.departments.push(d);
+      addAuditLog('إضافة قسم', `إضافة قسم ${d.name} (${d.typeLabel})`);
+      showToast('تمت إضافة القسم بنجاح', 'success');
+    }
+
+    function updateUserCreds(userId) {
+      const u = state.users.find(x => x.id === userId);
+      if (!u) return;
+      u.code = document.getElementById(`uc-${userId}`).value.trim().toUpperCase();
+      u.pin = document.getElementById(`up-${userId}`).value.trim();
+      u.canEditDelete = document.getElementById(`ud-${userId}`).checked;
+      addAuditLog('تحديث بيانات مستخدم', `تحديث ${u.name} (${u.code})`);
+      showToast(`تم حفظ بيانات ${u.name}`, 'success');
+    }
+
+    function downloadBackup() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anba-thomas-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية بنجاح', 'success');
+    }
+
+    function restoreBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed && Array.isArray(parsed.treasuries) && Array.isArray(parsed.transactions)) {
+            const keepUser = state.currentUser;
+            state = { ...INITIAL_STATE, ...parsed, currentUser: keepUser, modal: null };
+            document.body.setAttribute('data-theme', state.theme || 'waterdrop-light');
+            addAuditLog('استعادة نسخة احتياطية', `استعادة من ملف ${file.name}`);
+            showToast('تمت استعادة النسخة الاحتياطية بنجاح', 'success');
+          } else {
+            showToast('ملف النسخة الاحتياطية غير مطابق لهيكل النظام', 'error');
+          }
+        } catch (err) {
+          showToast('تعذر قراءة ملف النسخة الاحتياطية', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 14. المودال والإشعارات وصيرورة العرض الرئيسية
+    // =========================================================================
+    function renderModal() {
+      if (!state.modal) return '';
+      return `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div class="surface-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4">
+            <div class="flex items-center justify-between border-b pb-2 no-print" style="border-color: var(--border-subtle)">
+              <span class="text-sm font-extrabold">${state.modal.title || 'نافذة النظام'}</span>
+              <div class="flex items-center gap-2">
+                ${state.modal.type === 'print_a5' ? `
+                  <button onclick="window.print()" class="btn-game px-3 py-1 rounded-lg text-xs font-bold text-white bg-blue-600">طباعة A5</button>
+                ` : ''}
+                <button onclick="state.modal = null; render();" class="px-2.5 py-1 rounded-lg text-xs font-bold surface-alt">إغلاق</button>
+              </div>
+            </div>
+            <div>${state.modal.html}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderToast() {
+      if (!state.toast) return '';
+      const bg = state.toast.type === 'error' ? 'bg-red-600' : (state.toast.type === 'success' ? 'bg-green-600' : 'bg-sky-700');
+      return `
+        <div class="fixed bottom-4 left-4 z-50 no-print px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-extrabold shadow-lg ${bg}">
+          ${state.toast.message}
+        </div>
+      `;
+    }
+
+    function render() {
+      document.body.setAttribute('data-theme', state.theme);
+      let viewHtml = '';
+
+      if (!state.currentUser) {
+        viewHtml = renderLoginScreen();
+      } else {
+        let pageContent = '';
+        switch (state.activeNav) {
+          case 'dashboard': pageContent = renderDashboard(); break;
+          case 'orders': pageContent = renderOrdersScreen(); break;
+          case 'receipts': pageContent = renderReceiptsScreen(); break;
+          case 'checks': pageContent = renderChecksScreen(); break;
+          case 'bank_treasury': pageContent = renderBankTreasuryScreen(); break;
+          case 'settlements': pageContent = renderSettlementsScreen(); break;
+          case 'treasuries': pageContent = renderTreasuriesScreen(); break;
+          case 'donation_books': pageContent = renderDonationBooksScreen(); break;
+          case 'reports': pageContent = renderReportsScreen(); break;
+          case 'fiscal_admin': pageContent = renderFiscalAndAdminScreen(); break;
+          case 'father_portal': pageContent = renderFatherPortal(); break;
+          default: pageContent = renderDashboard();
+        }
+        viewHtml = renderShell(pageContent);
+      }
+
+      document.getElementById('app').innerHTML = viewHtml + renderModal() + renderToast();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      // حفظ التغييرات على السحابة تلقائياً عند وجود تعديل غير قادم من المزامنة اللحظية
+      if (!window.__applyingCloudState && typeof window.__syncStateToFirestore === 'function') {
+        window.__syncStateToFirestore();
+      }
+    }
+
+    render();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCBs_aCR68DuQ3Sw0fKcvZdek8VPq6QDfo",
+      authDomain: "anba-thomas.firebaseapp.com",
+      projectId: "anba-thomas",
+      storageBucket: "anba-thomas.firebasestorage.app",
+      messagingSenderId: "290476659963",
+      appId: "1:290476659963:web:8bbaea2bd47cf6eb7f4c5e",
+      measurementId: "G-E6Z5XNQ5F7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const systemDocRef = doc(db, "monastery_system", "accounting_state");
+
+    // تحويل الحالة إلى كائن نظيف خالٍ من العناصر المؤقتة (toast / modal / currentUser)
+    function serializePersistentState() {
+      const { toast, modal, currentUser, ...persistent } = state;
+      return JSON.parse(JSON.stringify(persistent));
+    }
+
+    let syncTimer = null;
+    window.__syncStateToFirestore = function () {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          await setDoc(systemDocRef, {
+            ...serializePersistentState(),
+            updatedAt: new Date().toISOString()
+          });
+        } catch (err) {
+          console.error("Firestore sync error:", err);
+        }
+      }, 250);
+    };
+
+    onSnapshot(
+      systemDocRef,
+      (snap) => {
+        try {
+          if (snap.exists()) {
+            const remote = snap.data();
+            const activeCode = state.currentUser?.code || null;
+            const activeNav = state.activeNav;
+            window.__applyingCloudState = true;
+
+            state = {
+              ...INITIAL_STATE,
+              ...remote,
+              toast: state.toast,
+              modal: state.modal,
+              activeNav: activeCode ? activeNav : 'dashboard',
+              currentUser: activeCode
+                ? (remote.users || INITIAL_STATE.users).find(u => u.code === activeCode) || null
+                : null
+            };
+
+            document.body.setAttribute('data-theme', state.theme || 'waterdrop-light');
+            render();
+            window.__applyingCloudState = false;
+          } else {
+            // تهيئة أول مرة على Firestore بالبيانات الافتراضية
+            window.__syncStateToFirestore();
+          }
+        } catch (err) {
+          window.__applyingCloudState = false;
+          console.error("Snapshot processing error:", err);
+        }
+      },
+      (err) => {
+        console.error("Firestore snapshot error:", err);
+      }
+    );
+  </script>
+</body>
+</html>
